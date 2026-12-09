@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { RoundedBox } from '@react-three/drei';
 import { useCurrentFrame } from 'remotion';
@@ -246,6 +246,16 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     ctx.stroke();
   }
 
+  if (expression !== 'sleeping') {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.arc(cx - 60, cy - 40, 5, 0, Math.PI * 2);
+    ctx.arc(cx + 60, cy - 40, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
@@ -479,14 +489,6 @@ export const R6Character: React.FC<R6CharacterProps> = ({
   const frame = useCurrentFrame();
   const look = lookProp ?? CHARACTER_PRESETS.kid_boy;
 
-  // Guard: never play a walking animation while standing still (looks like walking in place).
-  const prevPosRef = useRef<[number, number, number] | null>(null);
-  const posChanged = prevPosRef.current === null
-    ? true
-    : Math.hypot(position[0] - prevPosRef.current[0], position[2] - prevPosRef.current[2]) > 0.001;
-  prevPosRef.current = [position[0], position[1], position[2]];
-  const effectiveAnim = anim === 'walk' && !posChanged ? 'idle' : anim;
-
   // ---- resolve the constructor look into concrete colors ----
   const skin = resolveSkin(look.skin);
   const hair = resolveHairColors(look.hair);
@@ -571,7 +573,7 @@ export const R6Character: React.FC<R6CharacterProps> = ({
   let lHipX = 0;
   let lHipZ = 0;
 
-  if (effectiveAnim === 'idle') {
+  if (anim === 'idle') {
     const breath = Math.sin(t * 2.5);
     torsoOffsetY = 3.0 + breath * 0.03;
     rShoulderZ = -0.05 - breath * 0.02;
@@ -579,13 +581,13 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     rShoulderX = Math.sin(t * 1.8) * 0.05;
     lShoulderX = -Math.sin(t * 1.8) * 0.05;
     neckRotY = Math.sin(t * 1.2) * 0.16;
-  } else if (effectiveAnim === 'sleep') {
+  } else if (anim === 'sleep') {
     const snore = Math.sin(t * 3.0);
     torsoOffsetY = 3.0 + snore * 0.04;
     rShoulderZ = -0.15;
     lShoulderZ = 0.15;
     neckRotX = 0.1 + snore * 0.08;
-  } else if (effectiveAnim === 'walk') {
+  } else if (anim === 'walk') {
     const speed = 8.2;
     const swing = Math.sin(t * speed);
     torsoOffsetY = 3.0 + Math.abs(Math.cos(t * speed)) * 0.09;
@@ -594,7 +596,7 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     rHipX = -swing * 0.8;
     lHipX = swing * 0.8;
     torsoRotY = swing * 0.08;
-  } else if (effectiveAnim === 'sprint') {
+  } else if (anim === 'sprint') {
     const speed = 15.0;
     const swing = Math.sin(t * speed);
     torsoOffsetY = 3.0 + Math.abs(Math.cos(t * speed)) * 0.22;
@@ -607,7 +609,7 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     lHipX = swing * 1.4;
     neckRotX = -0.2;
     neckRotY = Math.sin(t * 10) * 0.15;
-  } else if (effectiveAnim === 'jump') {
+  } else if (anim === 'jump') {
     rShoulderX = -2.85;
     lShoulderX = -2.85;
     rShoulderZ = -0.2;
@@ -615,30 +617,30 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     rHipX = -0.45;
     lHipX = 0.45;
     neckRotX = -0.15;
-  } else if (effectiveAnim === 'wave') {
+  } else if (anim === 'wave') {
     rShoulderX = -2.75;
     rShoulderZ = -0.25 + Math.sin(t * 12.0) * 0.4;
     lShoulderX = Math.sin(t * 2.0) * 0.08;
     neckRotY = -0.15;
-  } else if (effectiveAnim === 'point') {
+  } else if (anim === 'point') {
     rShoulderX = -1.55 + Math.sin(t * 6.0) * 0.12;
     rShoulderZ = -0.1;
     neckRotY = -0.1;
-  } else if (effectiveAnim === 'panting') {
+  } else if (anim === 'panting') {
     const heave = Math.sin(t * 9.0);
     torsoOffsetY = 2.92 + heave * 0.08;
     torsoRotX = 0.35 + heave * 0.06;
     rShoulderX = 0.35;
     lShoulderX = 0.35;
     neckRotX = -0.2 + heave * 0.08;
-  } else if (effectiveAnim === 'knocked') {
+  } else if (anim === 'knocked') {
     torsoRotY = t * 10.0;
     torsoRotZ = 0.35;
     rShoulderX = -2.2;
     lShoulderX = -2.2;
     rHipX = 0.5;
     lHipX = -0.5;
-  } else if (effectiveAnim === 'celebrate' || effectiveAnim === 'dance') {
+  } else if (anim === 'celebrate' || anim === 'dance') {
     const beat = t * 8.0;
     const sway = Math.sin(beat);
     torsoOffsetX = sway * 0.32;

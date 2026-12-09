@@ -53,7 +53,7 @@ def shot(a, b, from_pos, to_pos, from_t, to_t, fov=50, shake=None):
     return s
 
 
-def close_up(a, b, actor_pos, scale=1.0, dist=7.0, side=0.0, fov=44, shake=None, push=1.2):
+def close_up(a, b, actor_pos, scale=1.0, dist=6.5, side=0.0, fov=42, shake=None, push=1.4):
     """Face close-up on an actor standing at actor_pos (head height ~4.4 * scale)."""
     x, _, z = actor_pos
     h = 4.4 * scale
@@ -61,7 +61,7 @@ def close_up(a, b, actor_pos, scale=1.0, dist=7.0, side=0.0, fov=44, shake=None,
                 [x, h, z], [x, h, z], fov, shake)
 
 
-def medium(a, b, center, dist=12.0, height=5.6, fov=50, drift=(0.0, 0.0, -1.2), shake=None):
+def medium(a, b, center, dist=11.0, height=5.4, fov=48, drift=(0.0, 0.0, -1.6), shake=None):
     """Waist-up shot of 1-2 actors around `center` with a slow push/drift."""
     x, _, z = center
     p0 = [x, height, z + dist]
