@@ -115,15 +115,15 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory; shadow
 
         {/* Roblox Studio Style Lighting */}
         <ambientLight
-          intensity={currentScene.isNight ? 0.55 : 0.85}
-          color={currentScene.isNight ? '#94A3B8' : '#F8FAFC'}
+          intensity={currentScene.isNight ? 0.35 : 0.55}
+          color={currentScene.isNight ? '#94A3B8' : '#E2E8F0'}
         />
-        <hemisphereLight args={['#FFFFFF', '#334155', 0.65]} position={[0, 25, 0]} />
+        <hemisphereLight args={['#E2E8F0', '#64748B', 0.35]} position={[0, 25, 0]} />
         <directionalLight
           key={overview ? 'sun-overview' : exterior ? 'sun-exterior' : 'sun-interior'}
           position={overview ? [60, 110, 70] : exterior ? [24, 44, 28] : [12, 22, 14]}
-          intensity={currentScene.isNight ? 1.1 : 2.1}
-          color={currentScene.isNight ? '#CBD5E1' : '#FFFBEB'}
+          intensity={currentScene.isNight ? 0.8 : 1.4}
+          color={currentScene.isNight ? '#CBD5E1' : '#FFF7ED'}
           castShadow
           shadow-mapSize-width={overview ? 1024 : 512}
           shadow-mapSize-height={overview ? 1024 : 512}
