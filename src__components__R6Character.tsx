@@ -91,161 +91,102 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
+  // Classic simple Roblox face
+  ctx.fillStyle = '#141414';
+  ctx.beginPath();
   if (expression === 'sleeping') {
-    ctx.lineWidth = 14;
-    ctx.beginPath();
-    ctx.arc(cx - 72, cy - 22, 30, 0.15 * Math.PI, 0.85 * Math.PI, false);
+    ctx.arc(cx - 72, cy - 22, 28, 0.1 * Math.PI, 0.9 * Math.PI, false);
     ctx.stroke();
-
     ctx.beginPath();
-    ctx.arc(cx + 72, cy - 22, 30, 0.15 * Math.PI, 0.85 * Math.PI, false);
+    ctx.arc(cx + 72, cy - 22, 28, 0.1 * Math.PI, 0.9 * Math.PI, false);
     ctx.stroke();
-
-    ctx.lineWidth = 12;
     ctx.beginPath();
-    ctx.moveTo(cx - 28, cy + 52);
-    ctx.lineTo(cx + 28, cy + 52);
+    ctx.moveTo(cx - 24, cy + 50);
+    ctx.lineTo(cx + 24, cy + 50);
     ctx.stroke();
   } else if (expression === 'shocked' || expression === 'panic') {
-    // Expressive Roblox terror/shock face like ref_1_t25
-    ctx.fillStyle = '#FFFFFF';
-    ctx.lineWidth = 11;
-    ctx.beginPath();
-    ctx.ellipse(cx - 70, cy - 34, 34, 46, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 70, cy - 34, 30, 40, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.ellipse(cx + 70, cy - 34, 34, 46, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 70, cy - 34, 30, 40, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
-
-    // Constricted pupils
-    ctx.fillStyle = '#111111';
-    ctx.beginPath();
-    ctx.ellipse(cx - 70, cy - 34, 11, 16, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 70, cy - 34, 11, 16, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Raised worried eyebrows
-    ctx.lineWidth = 13;
-    ctx.beginPath();
-    ctx.moveTo(cx - 108, cy - 88);
-    ctx.lineTo(cx - 38, cy - 102);
-    ctx.moveTo(cx + 108, cy - 88);
-    ctx.lineTo(cx + 38, cy - 102);
-    ctx.stroke();
-
-    // Tall gasping mouth with white teeth bar like ref_1_t25
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
-    ctx.roundRect(cx - 48, cy + 20, 96, 86, 24);
+    ctx.arc(cx - 70, cy - 40, 8, 0, Math.PI * 2);
+    ctx.arc(cx + 70, cy - 40, 8, 0, Math.PI * 2);
     ctx.fill();
-    ctx.lineWidth = 13;
+    ctx.fillStyle = '#141414';
+    ctx.beginPath();
+    ctx.ellipse(cx - 70, cy - 30, 10, 14, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 70, cy - 30, 10, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 40, 30, 20, 0, 0, Math.PI * 2);
     ctx.stroke();
   } else if (expression === 'angry') {
-    ctx.lineWidth = 16;
+    ctx.lineWidth = 14;
     ctx.beginPath();
-    ctx.moveTo(cx - 105, cy - 84);
-    ctx.lineTo(cx - 32, cy - 52);
-    ctx.moveTo(cx + 105, cy - 84);
-    ctx.lineTo(cx + 32, cy - 52);
+    ctx.moveTo(cx - 100, cy - 80);
+    ctx.lineTo(cx - 35, cy - 55);
+    ctx.moveTo(cx + 100, cy - 80);
+    ctx.lineTo(cx + 35, cy - 55);
     ctx.stroke();
-
     ctx.beginPath();
-    ctx.ellipse(cx - 68, cy - 26, 20, 28, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 68, cy - 26, 20, 28, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 68, cy - 26, 18, 24, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 68, cy - 26, 18, 24, 0, 0, Math.PI * 2);
     ctx.fill();
-
-    ctx.lineWidth = 15;
+    ctx.lineWidth = 14;
     ctx.beginPath();
-    ctx.arc(cx, cy + 88, 52, 1.2 * Math.PI, 1.8 * Math.PI, false);
-    ctx.stroke();
-  } else if (expression === 'cool') {
-    // Worried/smirk face with expressive brows like ref_5_t2
-    ctx.lineWidth = 13;
-    ctx.beginPath();
-    ctx.moveTo(cx - 102, cy - 78);
-    ctx.lineTo(cx - 40, cy - 92);
-    ctx.moveTo(cx + 102, cy - 78);
-    ctx.lineTo(cx + 40, cy - 92);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.ellipse(cx - 66, cy - 32, 20, 28, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 66, cy - 32, 20, 28, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.lineWidth = 12;
-    ctx.beginPath();
-    ctx.roundRect(cx - 64, cy + 24, 128, 54, 22);
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(cx - 60, cy + 51);
-    ctx.lineTo(cx + 60, cy + 51);
+    ctx.arc(cx, cy + 80, 48, 1.2 * Math.PI, 1.8 * Math.PI, false);
     ctx.stroke();
   } else if (expression === 'laugh') {
-    // Happy curved-eye laugh like ref_5_t20
-    ctx.lineWidth = 14;
+    ctx.lineWidth = 12;
     ctx.beginPath();
-    ctx.arc(cx - 66, cy - 24, 28, 1.1 * Math.PI, 1.9 * Math.PI, false);
+    ctx.arc(cx - 66, cy - 24, 26, 1.1 * Math.PI, 1.9 * Math.PI, false);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(cx + 66, cy - 24, 28, 1.1 * Math.PI, 1.9 * Math.PI, false);
+    ctx.arc(cx + 66, cy - 24, 26, 1.1 * Math.PI, 1.9 * Math.PI, false);
     ctx.stroke();
-
     ctx.fillStyle = '#991B1B';
     ctx.beginPath();
-    ctx.arc(cx, cy + 20, 68, 0, Math.PI, false);
-    ctx.closePath();
+    ctx.arc(cx, cy + 20, 60, 0, Math.PI, false);
     ctx.fill();
-    ctx.lineWidth = 12;
-    ctx.stroke();
-
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(cx - 58, cy + 20, 116, 20);
+    ctx.fillRect(cx - 50, cy + 20, 100, 18);
   } else if (expression === 'deadpan') {
-    // Tired/unimpressed eyes like ref_3_t2 & ref_4_t2
-    ctx.lineWidth = 14;
+    ctx.lineWidth = 12;
     ctx.beginPath();
-    ctx.moveTo(cx - 100, cy - 42);
-    ctx.lineTo(cx - 34, cy - 42);
-    ctx.moveTo(cx + 34, cy - 42);
-    ctx.lineTo(cx + 100, cy - 42);
+    ctx.moveTo(cx - 95, cy - 40);
+    ctx.lineTo(cx - 35, cy - 40);
+    ctx.moveTo(cx + 35, cy - 40);
+    ctx.lineTo(cx + 95, cy - 40);
     ctx.stroke();
-
     ctx.beginPath();
-    ctx.ellipse(cx - 66, cy - 22, 16, 18, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 66, cy - 22, 16, 18, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 66, cy - 22, 14, 16, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 66, cy - 22, 14, 16, 0, 0, Math.PI * 2);
     ctx.fill();
-
     ctx.beginPath();
-    ctx.moveTo(cx - 52, cy + 48);
-    ctx.lineTo(cx + 52, cy + 48);
+    ctx.moveTo(cx - 48, cy + 48);
+    ctx.lineTo(cx + 48, cy + 48);
     ctx.stroke();
   } else {
-    // Classic warm Roblox smile with eyebrows
+    // Classic Roblox smile
     ctx.lineWidth = 12;
     ctx.beginPath();
-    ctx.arc(cx - 66, cy - 58, 32, 1.2 * Math.PI, 1.8 * Math.PI, false);
+    ctx.arc(cx - 66, cy - 58, 30, 1.2 * Math.PI, 1.8 * Math.PI, false);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(cx + 66, cy - 58, 32, 1.2 * Math.PI, 1.8 * Math.PI, false);
+    ctx.arc(cx + 66, cy - 58, 30, 1.2 * Math.PI, 1.8 * Math.PI, false);
     ctx.stroke();
-
     ctx.beginPath();
-    ctx.ellipse(cx - 66, cy - 30, 17, 27, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 66, cy - 30, 17, 27, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 66, cy - 30, 16, 24, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 66, cy - 30, 16, 24, 0, 0, Math.PI * 2);
     ctx.fill();
-
-    ctx.lineWidth = 15;
+    ctx.lineWidth = 14;
     ctx.beginPath();
-    ctx.arc(cx, cy - 4, 78, 0.22 * Math.PI, 0.78 * Math.PI, false);
+    ctx.arc(cx, cy - 4, 72, 0.22 * Math.PI, 0.78 * Math.PI, false);
     ctx.stroke();
   }
-
   if (expression !== 'sleeping') {
     ctx.fillStyle = '#FFFFFF';
     ctx.globalAlpha = 0.85;
@@ -578,9 +519,9 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     torsoOffsetY = 3.0 + breath * 0.03;
     rShoulderZ = -0.05 - breath * 0.02;
     lShoulderZ = 0.05 + breath * 0.02;
-    rShoulderX = Math.sin(t * 1.8) * 0.05;
-    lShoulderX = -Math.sin(t * 1.8) * 0.05;
-    neckRotY = Math.sin(t * 1.2) * 0.16;
+    rShoulderX = 0;
+    lShoulderX = 0;
+    neckRotY = 0;
   } else if (anim === 'sleep') {
     const snore = Math.sin(t * 3.0);
     torsoOffsetY = 3.0 + snore * 0.04;
