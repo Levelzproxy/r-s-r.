@@ -483,7 +483,7 @@ export const R6Character: React.FC<R6CharacterProps> = ({
   const prevPosRef = useRef<[number, number, number] | null>(null);
   const posChanged = prevPosRef.current === null
     ? true
-    : Math.hypot(position[0] - prevPosRef.current[0], position[2] - prevPosRef.current[2]) > 0.05;
+    : Math.hypot(position[0] - prevPosRef.current[0], position[2] - prevPosRef.current[2]) > 0.001;
   prevPosRef.current = [position[0], position[1], position[2]];
   const effectiveAnim = anim === 'walk' && !posChanged ? 'idle' : anim;
 

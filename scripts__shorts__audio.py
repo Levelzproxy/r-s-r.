@@ -22,7 +22,7 @@ VOICES_PATH = os.path.join("models", "voices-v1.0.bin")
 
 # Narrator voice: male, normal sounding (user request). am_adam is a light male voice.
 NARRATOR_VOICE = "am_adam"
-NARRATOR_SPEED = 1.05
+NARRATOR_SPEED = 1.0
 SHOUT_SPEED = 1.0
 
 

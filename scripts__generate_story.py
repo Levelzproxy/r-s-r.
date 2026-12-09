@@ -54,16 +54,21 @@ def replace_beats(text: str, new_list_py: str) -> str:
     return text[:bracket_start] + new_list_py + text[j + 1:]
 
 
-def call_llm(n_normal: int, n_shout: int) -> dict:
+def call_llm(n_normal: int, n_shout: int, base_title: str = "", base_beats: list = None) -> dict:
+    base_beats = base_beats or []
+    original = "\n".join(f"{i+1}. {t}" for i, t in enumerate(base_beats))
     prompt = (
         "Return ONLY valid JSON, no markdown, no extra text. "
         "Keys: title (string), beats (array of exactly %d strings), shouts (array of exactly %d strings). "
-        "Each beat is one short sentence for a 35-40 second Roblox Short narrated in English. "
-        "The first beat MUST start with 'In this town,' or 'In this world,' and state an absurd rule. "
-        "Follow this formula: hook, world-building, personal stakes, climax, last-line twist starting with 'But last night,' or 'But yesterday,'. "
-        "Each beat must be 6 to 12 words. Keep the whole story under 38 seconds. "
+        "Rewrite the narration for ONE existing story. Keep the EXACT same topic, characters, scenes and plot. "
+        "Only change the wording of each beat. Do not change the story meaning. "
+        "Original story title: %s. "
+        "Original beats:\n%s\n"
+        "Each new beat must describe the same scene beat as the matching original beat. "
+        "Each beat is one short sentence, 6 to 12 words. Keep under 38 seconds total. "
+        "The first beat MUST start with 'In this town,' or 'In this world,'. "
         "shouts are single dramatic words for the climax (uppercase, one word each)."
-        % (n_normal, n_shout)
+        % (n_normal, n_shout, base_title, original)
     )
     url = "https://text.pollinations.ai/" + urllib.parse.quote(prompt)
     last_err = None
@@ -163,9 +168,11 @@ def main():
     base_mod = load_module(base_path)
     n_normal = sum(1 for b in base_mod.BEATS if not b.get("shout"))
     n_shout = sum(1 for b in base_mod.BEATS if b.get("shout"))
+    base_beats = [b.get("text", "") for b in base_mod.BEATS if not b.get("shout")]
+    base_title = getattr(base_mod, "TITLE", "")
 
     try:
-        data = call_llm(n_normal, n_shout)
+        data = call_llm(n_normal, n_shout, base_title, base_beats)
         text = build_story(base_path, data)
         out.write_text(text, encoding="utf-8")
         print(f"Generated {out} from {base_path.name} via LLM: {data['title']}")
