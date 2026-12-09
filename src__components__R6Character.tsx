@@ -578,7 +578,7 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     lShoulderZ = 0.05 + breath * 0.02;
     rShoulderX = Math.sin(t * 1.8) * 0.05;
     lShoulderX = -Math.sin(t * 1.8) * 0.05;
-    neckRotY = Math.sin(t * 1.2) * 0.1;
+    neckRotY = Math.sin(t * 1.2) * 0.16;
   } else if (effectiveAnim === 'sleep') {
     const snore = Math.sin(t * 3.0);
     torsoOffsetY = 3.0 + snore * 0.04;
@@ -586,7 +586,7 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     lShoulderZ = 0.15;
     neckRotX = 0.1 + snore * 0.08;
   } else if (effectiveAnim === 'walk') {
-    const speed = 7.5;
+    const speed = 8.2;
     const swing = Math.sin(t * speed);
     torsoOffsetY = 3.0 + Math.abs(Math.cos(t * speed)) * 0.09;
     rShoulderX = swing * 0.8;
