@@ -56,11 +56,16 @@ def replace_beats(text: str, new_list_py: str) -> str:
 
 def call_llm(n_normal: int, n_shout: int, base_title: str = "", base_beats: list = None) -> dict:
     base_beats = base_beats or []
+    variation = random.randint(1, 10**9)
     original = "\n".join(f"{i+1}. {t}" for i, t in enumerate(base_beats))
     prompt = (
         "Return ONLY valid JSON, no markdown, no extra text. "
         "Keys: title (string), beats (array of exactly %d strings), shouts (array of exactly %d strings). "
         "Rewrite the narration for ONE existing story. Keep the EXACT same topic, characters, scenes and plot. "
+        "Variation token: %d. Make the wording fresh and clearly different from any prior version. "
+        "Style: first person, past tense, short declarative sentences, plain words. "
+        "Keep a rule-bound world (In this town/world...). End with a real cost or one tender ironic line. "
+        "Do not copy any source wording; paraphrase every beat. "
         "Only change the wording of each beat. Do not change the story meaning. "
         "Original story title: %s. "
         "Original beats:\n%s\n"
@@ -68,16 +73,31 @@ def call_llm(n_normal: int, n_shout: int, base_title: str = "", base_beats: list
         "Each beat is one short sentence, 6 to 12 words. Keep under 38 seconds total. "
         "The first beat MUST start with 'In this town,' or 'In this world,'. "
         "shouts are single dramatic words for the climax (uppercase, one word each)."
-        % (n_normal, n_shout, base_title, original)
+        % (n_normal, n_shout, variation, base_title, original)
     )
-    url = "https://text.pollinations.ai/" + urllib.parse.quote(prompt)
+    url = "https://ai-gateway.kilo.ai/api/v1/chat/completions"
     last_err = None
     for attempt in range(3):
         try:
-            req = urllib.request.Request(url, headers={"Accept": "application/json"})
+            body = json.dumps({
+                "model": "particle-ai/particle-1:free",
+                "messages": [
+                    {"role": "system", "content": "You output only valid JSON, no markdown."},
+                    {"role": "user", "content": prompt},
+                ],
+                "temperature": 1.2,
+                "max_tokens": 2000,
+            }).encode("utf-8")
+            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=90) as r:
                 raw = r.read().decode("utf-8")
-            m = re.search(r"\{.*\}", raw, re.S)
+            resp = json.loads(raw)
+            msg = resp["choices"][0]["message"]
+            content = msg.get("content")
+            if not content:
+                content = msg.get("reasoning") or ""
+
+            m = re.search(r"\{.*\}", content, re.S)
             if not m:
                 raise ValueError("no JSON object in response")
             data = json.loads(m.group(0))
