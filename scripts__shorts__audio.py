@@ -54,8 +54,8 @@ def synthesize_narration(beats: list[dict]):
     from kokoro_onnx import Kokoro
 
     kokoro = Kokoro(MODEL_PATH, VOICES_PATH)
-    parts = [np.zeros(int(0.15 * SR), dtype=np.float32)]
-    cur = len(parts[0])
+    parts = []
+    cur = 0
     timings, captions = {}, []
     for beat in beats:
         shout = beat.get("shout", False)
