@@ -31,6 +31,8 @@ jobs:
         with:
           node-version: '20'
       - run: npm ci
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Ensure Chrome
         run: node node_modules/@remotion/cli/remotion-cli.js browser ensure
       - name: Generate a new story

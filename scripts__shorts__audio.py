@@ -239,7 +239,13 @@ def _ffmpeg() -> str:
             if not h.lower().endswith(".exe")]
     if not hits:
         raise RuntimeError("ffmpeg not found (expected Remotion's bundled one in node_modules/@remotion/compositor-*)")
-    return hits[0]
+    hit = hits[0]
+    # The bundled binary may not have the execute bit set after npm install.
+    try:
+        os.chmod(hit, 0o755)
+    except OSError:
+        pass
+    return hit
 
 
 def decode_music(path: str) -> np.ndarray:
