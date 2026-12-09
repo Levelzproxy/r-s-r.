@@ -150,13 +150,21 @@ jobs:
           path: story.mp4
           retention-days: 7
       - name: Publish to out branch
+        env:
+          RUN_ID: ${{ github.run_id }}
         run: |
-          mkdir -p pub && cp story.mp4 pub/story.mp4
+          URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          if git ls-remote --heads "$URL" out | grep -q out; then
+            git clone --depth 1 --branch out "$URL" pub
+          else
+            mkdir -p pub && cd pub && git init -q && git checkout -qb out && cd ..
+          fi
           cd pub
-          git init -q
           git config user.email ci@example.com
           git config user.name ci
-          git checkout -qb out
-          git add story.mp4
-          git commit -qm "render $(date -u +%Y%m%dT%H%M%SZ)"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" out
+          # Keep every video: add a new uniquely named file, do not delete old ones.
+          cp ../story.mp4 "story_${RUN_ID}.mp4"
+          cp ../story.mp4 story.mp4
+          git add -A
+          git commit -m "render ${RUN_ID} $(date -u +%Y%m%dT%H%M%SZ)" || true
+          git push "$URL" out
