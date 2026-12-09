@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Rebuild folders from flat file names. "src__index.ts" becomes "src/index.ts"."""
+"""Rebuild folders from flat file names."""
 import os
-
 root = os.path.dirname(os.path.abspath(__file__))
 for name in sorted(os.listdir(root)):
     src = os.path.join(root, name)
