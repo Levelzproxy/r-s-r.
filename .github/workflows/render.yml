@@ -1,7 +1,8 @@
 name: render
 on:
   workflow_dispatch:
-
+permissions:
+  contents: write
 jobs:
   prepare:
     runs-on: ubuntu-latest
