@@ -1,0 +1,480 @@
+{
+  "durationSeconds": 36.65,
+  "durationInFrames": 1100,
+  "beatTimings": {
+    "b1": {
+      "startSec": 0.15,
+      "endSec": 2.235,
+      "startFrame": 4,
+      "endFrame": 67,
+      "text": "In this town, your crown decides who you are."
+    },
+    "b2": {
+      "startSec": 2.315,
+      "endSec": 5.99,
+      "startFrame": 69,
+      "endFrame": 180,
+      "text": "Gold crowns rule. Silver crowns judge. No crown means nothing."
+    },
+    "b3": {
+      "startSec": 6.07,
+      "endSec": 8.788,
+      "startFrame": 182,
+      "endFrame": 264,
+      "text": "Then they put the silver crown on me, and the whole town bowed."
+    },
+    "b4": {
+      "startSec": 8.868,
+      "endSec": 11.515,
+      "startFrame": 266,
+      "endFrame": 345,
+      "text": "Every morning, I read the crowns out loud in the square."
+    },
+    "b5": {
+      "startSec": 11.585,
+      "endSec": 13.803,
+      "startFrame": 348,
+      "endFrame": 414,
+      "text": "Gold kids walked on the clean side of the street."
+    },
+    "b6": {
+      "startSec": 13.873,
+      "endSec": 16.179,
+      "startFrame": 416,
+      "endFrame": 485,
+      "text": "Bare-headed kids swept the gutters before school."
+    },
+    "b7": {
+      "startSec": 16.259,
+      "endSec": 18.389,
+      "startFrame": 488,
+      "endFrame": 552,
+      "text": "Then the mayor's son walked in with a gray crown."
+    },
+    "w1": {
+      "startSec": 18.509,
+      "endSec": 19.136,
+      "startFrame": 555,
+      "endFrame": 574,
+      "text": "GRAY!"
+    },
+    "b8": {
+      "startSec": 19.256,
+      "endSec": 20.954,
+      "startFrame": 578,
+      "endFrame": 629,
+      "text": "Gray means you lied to this whole town."
+    },
+    "b9": {
+      "startSec": 21.054,
+      "endSec": 23.673,
+      "startFrame": 632,
+      "endFrame": 710,
+      "text": "He begged me to call it silver, and the square went silent."
+    },
+    "b10": {
+      "startSec": 23.793,
+      "endSec": 26.148,
+      "startFrame": 714,
+      "endFrame": 784,
+      "text": "So I took off my own crown and set it on his head."
+    },
+    "w2": {
+      "startSec": 26.248,
+      "endSec": 26.874,
+      "startFrame": 787,
+      "endFrame": 806,
+      "text": "TAKE!"
+    },
+    "w3": {
+      "startSec": 26.974,
+      "endSec": 27.552,
+      "startFrame": 809,
+      "endFrame": 827,
+      "text": "THAT!"
+    },
+    "b11": {
+      "startSec": 27.712,
+      "endSec": 30.142,
+      "startFrame": 831,
+      "endFrame": 904,
+      "text": "A judge with no crown is nobody in this town."
+    },
+    "b12": {
+      "startSec": 30.242,
+      "endSec": 32.961,
+      "startFrame": 907,
+      "endFrame": 989,
+      "text": "But my crown turned black on his head, and the lie showed."
+    },
+    "b13": {
+      "startSec": 33.061,
+      "endSec": 35.953,
+      "startFrame": 992,
+      "endFrame": 1079,
+      "text": "Last night, every kid in town left their crown on my porch."
+    }
+  },
+  "captions": [
+    {
+      "startFrame": 4,
+      "endFrame": 14,
+      "text": "In this"
+    },
+    {
+      "startFrame": 15,
+      "endFrame": 29,
+      "text": "town, your"
+    },
+    {
+      "startFrame": 30,
+      "endFrame": 49,
+      "text": "crown decides"
+    },
+    {
+      "startFrame": 50,
+      "endFrame": 60,
+      "text": "who you"
+    },
+    {
+      "startFrame": 61,
+      "endFrame": 66,
+      "text": "are."
+    },
+    {
+      "startFrame": 69,
+      "endFrame": 89,
+      "text": "Gold crowns"
+    },
+    {
+      "startFrame": 90,
+      "endFrame": 112,
+      "text": "rule. Silver"
+    },
+    {
+      "startFrame": 113,
+      "endFrame": 137,
+      "text": "crowns judge."
+    },
+    {
+      "startFrame": 138,
+      "endFrame": 152,
+      "text": "No crown"
+    },
+    {
+      "startFrame": 153,
+      "endFrame": 179,
+      "text": "means nothing."
+    },
+    {
+      "startFrame": 182,
+      "endFrame": 194,
+      "text": "Then they"
+    },
+    {
+      "startFrame": 195,
+      "endFrame": 204,
+      "text": "put the"
+    },
+    {
+      "startFrame": 205,
+      "endFrame": 221,
+      "text": "silver crown"
+    },
+    {
+      "startFrame": 222,
+      "endFrame": 230,
+      "text": "on me,"
+    },
+    {
+      "startFrame": 231,
+      "endFrame": 240,
+      "text": "and the"
+    },
+    {
+      "startFrame": 241,
+      "endFrame": 254,
+      "text": "whole town"
+    },
+    {
+      "startFrame": 255,
+      "endFrame": 263,
+      "text": "bowed."
+    },
+    {
+      "startFrame": 266,
+      "endFrame": 287,
+      "text": "Every morning,"
+    },
+    {
+      "startFrame": 288,
+      "endFrame": 296,
+      "text": "I read"
+    },
+    {
+      "startFrame": 297,
+      "endFrame": 312,
+      "text": "the crowns"
+    },
+    {
+      "startFrame": 313,
+      "endFrame": 324,
+      "text": "out loud"
+    },
+    {
+      "startFrame": 325,
+      "endFrame": 334,
+      "text": "in the"
+    },
+    {
+      "startFrame": 335,
+      "endFrame": 344,
+      "text": "square."
+    },
+    {
+      "startFrame": 348,
+      "endFrame": 360,
+      "text": "Gold kids"
+    },
+    {
+      "startFrame": 361,
+      "endFrame": 379,
+      "text": "walked on the"
+    },
+    {
+      "startFrame": 380,
+      "endFrame": 394,
+      "text": "clean side"
+    },
+    {
+      "startFrame": 395,
+      "endFrame": 403,
+      "text": "of the"
+    },
+    {
+      "startFrame": 404,
+      "endFrame": 413,
+      "text": "street."
+    },
+    {
+      "startFrame": 416,
+      "endFrame": 439,
+      "text": "Bare-headed kids"
+    },
+    {
+      "startFrame": 440,
+      "endFrame": 453,
+      "text": "swept the"
+    },
+    {
+      "startFrame": 454,
+      "endFrame": 474,
+      "text": "gutters before"
+    },
+    {
+      "startFrame": 475,
+      "endFrame": 484,
+      "text": "school."
+    },
+    {
+      "startFrame": 488,
+      "endFrame": 498,
+      "text": "Then the"
+    },
+    {
+      "startFrame": 499,
+      "endFrame": 514,
+      "text": "mayor's son"
+    },
+    {
+      "startFrame": 515,
+      "endFrame": 534,
+      "text": "walked in with"
+    },
+    {
+      "startFrame": 535,
+      "endFrame": 542,
+      "text": "a gray"
+    },
+    {
+      "startFrame": 543,
+      "endFrame": 551,
+      "text": "crown."
+    },
+    {
+      "startFrame": 555,
+      "endFrame": 577,
+      "text": "GRAY!"
+    },
+    {
+      "startFrame": 578,
+      "endFrame": 591,
+      "text": "Gray means"
+    },
+    {
+      "startFrame": 592,
+      "endFrame": 602,
+      "text": "you lied"
+    },
+    {
+      "startFrame": 603,
+      "endFrame": 612,
+      "text": "to this"
+    },
+    {
+      "startFrame": 613,
+      "endFrame": 628,
+      "text": "whole town."
+    },
+    {
+      "startFrame": 632,
+      "endFrame": 644,
+      "text": "He begged"
+    },
+    {
+      "startFrame": 645,
+      "endFrame": 658,
+      "text": "me to call"
+    },
+    {
+      "startFrame": 659,
+      "endFrame": 673,
+      "text": "it silver,"
+    },
+    {
+      "startFrame": 674,
+      "endFrame": 683,
+      "text": "and the"
+    },
+    {
+      "startFrame": 684,
+      "endFrame": 699,
+      "text": "square went"
+    },
+    {
+      "startFrame": 700,
+      "endFrame": 709,
+      "text": "silent."
+    },
+    {
+      "startFrame": 714,
+      "endFrame": 727,
+      "text": "So I took"
+    },
+    {
+      "startFrame": 728,
+      "endFrame": 742,
+      "text": "off my own"
+    },
+    {
+      "startFrame": 743,
+      "endFrame": 756,
+      "text": "crown and"
+    },
+    {
+      "startFrame": 757,
+      "endFrame": 770,
+      "text": "set it on"
+    },
+    {
+      "startFrame": 771,
+      "endFrame": 783,
+      "text": "his head."
+    },
+    {
+      "startFrame": 787,
+      "endFrame": 809,
+      "text": "TAKE!"
+    },
+    {
+      "startFrame": 809,
+      "endFrame": 830,
+      "text": "THAT!"
+    },
+    {
+      "startFrame": 831,
+      "endFrame": 843,
+      "text": "A judge"
+    },
+    {
+      "startFrame": 844,
+      "endFrame": 866,
+      "text": "with no crown"
+    },
+    {
+      "startFrame": 867,
+      "endFrame": 882,
+      "text": "is nobody"
+    },
+    {
+      "startFrame": 883,
+      "endFrame": 894,
+      "text": "in this"
+    },
+    {
+      "startFrame": 895,
+      "endFrame": 903,
+      "text": "town."
+    },
+    {
+      "startFrame": 907,
+      "endFrame": 925,
+      "text": "But my crown"
+    },
+    {
+      "startFrame": 926,
+      "endFrame": 943,
+      "text": "turned black"
+    },
+    {
+      "startFrame": 944,
+      "endFrame": 952,
+      "text": "on his"
+    },
+    {
+      "startFrame": 953,
+      "endFrame": 966,
+      "text": "head, and"
+    },
+    {
+      "startFrame": 967,
+      "endFrame": 977,
+      "text": "the lie"
+    },
+    {
+      "startFrame": 978,
+      "endFrame": 988,
+      "text": "showed."
+    },
+    {
+      "startFrame": 992,
+      "endFrame": 1009,
+      "text": "Last night,"
+    },
+    {
+      "startFrame": 1010,
+      "endFrame": 1023,
+      "text": "every kid"
+    },
+    {
+      "startFrame": 1024,
+      "endFrame": 1034,
+      "text": "in town"
+    },
+    {
+      "startFrame": 1035,
+      "endFrame": 1050,
+      "text": "left their"
+    },
+    {
+      "startFrame": 1051,
+      "endFrame": 1068,
+      "text": "crown on my"
+    },
+    {
+      "startFrame": 1069,
+      "endFrame": 1078,
+      "text": "porch."
+    }
+  ]
+}
