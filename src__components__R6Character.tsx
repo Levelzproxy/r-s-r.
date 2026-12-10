@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import React, { Suspense, useMemo } from 'react';
+import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { RoundedBox } from '@react-three/drei';
 import { useCurrentFrame } from 'remotion';
@@ -437,6 +438,16 @@ const Skirt: React.FC<{ color: string }> = ({ color }) => (
   </group>
 );
 
+const AltiWyreHead: React.FC = () => {
+  const { scene } = useGLTF('/altiwyre_face.glb');
+  const clone = useMemo(() => scene.clone(), [scene]);
+  return (
+    <group scale={0.012} position={[-0.306, -0.87, 0.62]}>
+      <primitive object={clone} />
+    </group>
+  );
+};
+
 export const R6Character: React.FC<R6CharacterProps> = ({
   look: lookProp,
   position,
@@ -687,15 +698,19 @@ export const R6Character: React.FC<R6CharacterProps> = ({
         {/* 2. NECK & HEAD */}
         <group position={[0, 1.0, 0]} rotation={[neckRotX, neckRotY, neckRotZ]}>
           <group position={[0, 0.62, 0]}>
-            {/* Beveled Roblox Cylinder Head */}
-            <mesh geometry={headGeo} castShadow receiveShadow>
-              <meshStandardMaterial color={skin} roughness={0.38} />
-            </mesh>
-            {/* Front Face Decal Wrap (+Z) */}
-            <mesh>
-              <cylinderGeometry args={[0.626, 0.626, 0.94, 28, 1, true, -Math.PI / 3, (2 * Math.PI) / 3]} />
-              <meshStandardMaterial map={faceTexture} roughness={0.38} />
-            </mesh>
+            <Suspense fallback={
+              <>
+                <mesh geometry={headGeo} castShadow receiveShadow>
+                  <meshStandardMaterial color={skin} roughness={0.38} />
+                </mesh>
+                <mesh>
+                  <cylinderGeometry args={[0.626, 0.626, 0.94, 28, 1, true, -Math.PI / 3, (2 * Math.PI) / 3]} />
+                  <meshStandardMaterial map={faceTexture} roughness={0.38} />
+                </mesh>
+              </>
+            }>
+              <AltiWyreHead />
+            </Suspense>
 
             <FacialHairMesh type={facialHair} color={facialHairColor} />
 
