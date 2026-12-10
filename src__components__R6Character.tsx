@@ -33,6 +33,7 @@ interface FaceExtras {
   stubble?: string;
 }
 
+
 function createFaceTexture(skinColor: string, expression: ExpressionId, extras: FaceExtras = {}): THREE.CanvasTexture {
   const w = 512;
   const h = 512;
@@ -92,12 +93,12 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
   ctx.lineJoin = 'round';
 
   // Classic simple Roblox face
-  // Eye whites (Gneef style: big white eyes with highlight)
+  // Eye whites (AltiWyre style: very big white eyes with highlight)
   if (expression !== 'sleeping') {
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
-    ctx.ellipse(cx - 70, cy - 34, 32, 40, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 70, cy - 34, 32, 40, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 70, cy - 34, 36, 44, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 70, cy - 34, 36, 44, 0, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.fillStyle = '#141414';
@@ -124,15 +125,15 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     ctx.fill();
     ctx.fillStyle = '#141414';
     ctx.beginPath();
-    ctx.ellipse(cx - 70, cy - 30, 10, 14, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 70, cy - 30, 10, 14, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 70, cy - 30, 12, 18, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 70, cy - 30, 12, 18, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.lineWidth = 18;
+    ctx.lineWidth = 22;
     ctx.beginPath();
     ctx.ellipse(cx, cy + 40, 30, 20, 0, 0, Math.PI * 2);
     ctx.stroke();
   } else if (expression === 'angry') {
-    ctx.lineWidth = 20;
+    ctx.lineWidth = 24;
     ctx.beginPath();
     ctx.moveTo(cx - 100, cy - 80);
     ctx.lineTo(cx - 35, cy - 55);
@@ -140,15 +141,15 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     ctx.lineTo(cx + 35, cy - 55);
     ctx.stroke();
     ctx.beginPath();
-    ctx.ellipse(cx - 68, cy - 26, 18, 24, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 68, cy - 26, 18, 24, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 68, cy - 26, 22, 28, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 68, cy - 26, 22, 28, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.lineWidth = 20;
+    ctx.lineWidth = 24;
     ctx.beginPath();
     ctx.arc(cx, cy + 80, 48, 1.2 * Math.PI, 1.8 * Math.PI, false);
     ctx.stroke();
   } else if (expression === 'laugh') {
-    ctx.lineWidth = 18;
+    ctx.lineWidth = 22;
     ctx.beginPath();
     ctx.arc(cx - 66, cy - 24, 26, 1.1 * Math.PI, 1.9 * Math.PI, false);
     ctx.stroke();
@@ -162,7 +163,7 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(cx - 50, cy + 20, 100, 18);
   } else if (expression === 'deadpan') {
-    ctx.lineWidth = 18;
+    ctx.lineWidth = 22;
     ctx.beginPath();
     ctx.moveTo(cx - 95, cy - 40);
     ctx.lineTo(cx - 35, cy - 40);
@@ -170,8 +171,8 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     ctx.lineTo(cx + 95, cy - 40);
     ctx.stroke();
     ctx.beginPath();
-    ctx.ellipse(cx - 66, cy - 22, 14, 16, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 66, cy - 22, 14, 16, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 66, cy - 22, 18, 20, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 66, cy - 22, 18, 20, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
     ctx.moveTo(cx - 48, cy + 48);
@@ -179,7 +180,7 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     ctx.stroke();
   } else {
     // Classic Roblox smile
-    ctx.lineWidth = 18;
+    ctx.lineWidth = 22;
     ctx.beginPath();
     ctx.arc(cx - 66, cy - 58, 30, 1.2 * Math.PI, 1.8 * Math.PI, false);
     ctx.stroke();
@@ -187,10 +188,10 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     ctx.arc(cx + 66, cy - 58, 30, 1.2 * Math.PI, 1.8 * Math.PI, false);
     ctx.stroke();
     ctx.beginPath();
-    ctx.ellipse(cx - 70, cy - 34, 24, 32, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 70, cy - 34, 24, 32, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 70, cy - 34, 28, 36, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 70, cy - 34, 28, 36, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.lineWidth = 20;
+    ctx.lineWidth = 24;
     ctx.beginPath();
     ctx.arc(cx, cy - 4, 72, 0.22 * Math.PI, 0.78 * Math.PI, false);
     ctx.stroke();
@@ -199,8 +200,8 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     ctx.fillStyle = '#FFFFFF';
     ctx.globalAlpha = 0.85;
     ctx.beginPath();
-    ctx.arc(cx - 62, cy - 40, 6, 0, Math.PI * 2);
-    ctx.arc(cx + 62, cy - 40, 6, 0, Math.PI * 2);
+    ctx.arc(cx - 62, cy - 42, 7, 0, Math.PI * 2);
+    ctx.arc(cx + 62, cy - 42, 7, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
   }
