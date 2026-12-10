@@ -534,15 +534,16 @@ export const R6Character: React.FC<R6CharacterProps> = ({
   let lHipZ = 0;
 
   if (anim === 'idle') {
-    const breath = Math.sin(t * 2.5);
-    torsoOffsetY = 3.0 + breath * 0.08;
-    rShoulderZ = -0.12 - breath * 0.06;
-    lShoulderZ = 0.12 + breath * 0.06;
-    rShoulderX = Math.sin(t * 1.8) * 0.12;
-    lShoulderX = -Math.sin(t * 1.8) * 0.12;
-    neckRotY = Math.sin(t * 1.2) * 0.25;
-    neckRotX = Math.sin(t * 0.9) * 0.12;
-    torsoRotY = Math.sin(t * 0.6) * 0.06;
+    const breath = Math.sin(t * 2.0);
+    torsoOffsetY = 3.0 + breath * 0.15;
+    rShoulderZ = -0.18 - breath * 0.1;
+    lShoulderZ = 0.18 + breath * 0.1;
+    rShoulderX = Math.sin(t * 1.5) * 0.2;
+    lShoulderX = -Math.sin(t * 1.5) * 0.2;
+    neckRotY = Math.sin(t * 1.0) * 0.35;
+    neckRotX = Math.sin(t * 0.7) * 0.18;
+    torsoRotY = Math.sin(t * 0.5) * 0.12;
+    torsoRotX = breath * 0.04;
   } else if (anim === 'sleep') {
     const snore = Math.sin(t * 3.0);
     torsoOffsetY = 3.0 + snore * 0.04;
