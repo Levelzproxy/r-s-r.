@@ -1,6 +1,6 @@
 import React from 'react';
 import * as THREE from 'three';
-import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Audio, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
 import { CharacterId, CharacterKeyframe, CameraShot, RobloxShortStory, AnimationMode } from './types/schema';
@@ -9,6 +9,7 @@ import { EnvironmentSwitch } from './environments/Environments';
 import { ShortsHUD } from './components/ShortsHUD';
 import { CURRENT_STORY } from './story/currentStory';
 import { lookForActor } from './characters/look';
+import { preloadFaceImages } from './characters/faceImages';
 import { LOCATION_INFO } from './environments/locations';
 
 function dist3(a: [number, number, number], b: [number, number, number]): number {
@@ -110,6 +111,12 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory; shadow
 }) => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
+
+  // Block the first frame until the exact AltiWyre face images are decoded.
+  const [faceHandle] = React.useState(() => delayRender('altiwyre-faces'));
+  React.useEffect(() => {
+    preloadFaceImages().then(() => continueRender(faceHandle));
+  }, [faceHandle]);
 
   const currentScene =
     story.scenes.find((s) => frame >= s.startFrame && frame < s.endFrame) ||

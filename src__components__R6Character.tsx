@@ -14,6 +14,7 @@ import {
 } from '../characters/look';
 import { createJeansTexture, createSleeveTexture, createTopTexture, shade, sleeveColorFor } from '../characters/clothing';
 import { FacialHairMesh, HeadAccessory } from '../characters/Accessories';
+import { getFaceImage } from '../characters/faceImages';
 
 interface R6CharacterProps {
   /** Full look from the character constructor (see src/characters/look.ts). */
@@ -85,6 +86,16 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
       ctx.fill();
     }
     ctx.globalAlpha = 1;
+  }
+
+  // Exact AltiWyre face decal (composited from AltiWyre's Face Pack).
+  const faceImg = getFaceImage(expression);
+  if (faceImg) {
+    ctx.drawImage(faceImg, 0, 0, w, h);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
   }
 
   ctx.fillStyle = '#141414';
