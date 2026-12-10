@@ -17,7 +17,7 @@ const RULES: Array<[Emotion, string[]]> = [
     ['shocked', 'suddenly', 'crack', 'cracked', 'glitch', 'glitched', 'turned red', 'stopped', 'freeze', 'waited', 'silence', 'realised', 'realized'],
   ],
   ['angry', ['shout', 'shouted', 'yell', 'yelled', 'scream', 'angry', 'bully', 'snapped', 'demanded', 'growled', 'fist']],
-  ['sad', ['cried', 'cry', 'crying', 'tears', 'sad', 'lost', 'gone', 'never speak', 'never', 'hurt', 'sorry']],
+  ['sad', ['cried', 'cry', 'crying', 'tears', 'sad', 'never speak', 'sorry', 'grief', 'sighed']],
   ['laugh', ['laughed', 'laugh', 'laughing', 'giggled', 'joked', 'mocked', 'sneered']],
   ['happy', ['smiled', 'smile', 'happy', 'won', 'safe', 'thanked', 'proud', 'hugged', 'cheered', 'celebrated']],
 ];

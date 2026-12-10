@@ -3,14 +3,14 @@ import * as THREE from 'three';
 import { AbsoluteFill, Audio, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
-import { CharacterId, CharacterKeyframe, CameraShot, RobloxShortStory, AnimationMode } from './types/schema';
-import { AvatarSprite } from './components/AvatarSprite';
+import { CharacterId, CharacterKeyframe, CameraShot, ExpressionId, RobloxShortStory, AnimationMode } from './types/schema';
+import { R6Character } from './components/R6Character';
 import { EnvironmentSwitch } from './environments/Environments';
 import { ShortsHUD } from './components/ShortsHUD';
 import { CURRENT_STORY } from './story/currentStory';
 import { lookForActor } from './characters/look';
-import { preloadAvatarImages } from './characters/avatarSprites';
-import { emotionForText } from './characters/emotion';
+import { preloadFaceImages } from './characters/faceImages';
+import { Emotion, emotionForText } from './characters/emotion';
 import { LOCATION_INFO } from './environments/locations';
 
 function dist3(a: [number, number, number], b: [number, number, number]): number {
@@ -20,6 +20,26 @@ function dist3(a: [number, number, number], b: [number, number, number]): number
 function fixAnim(anim: AnimationMode, moving: boolean): AnimationMode {
   if (!moving && (anim === 'walk' || anim === 'sprint')) return 'idle';
   return anim;
+}
+
+/** The narration line picks the face. If it has no clear feeling, keep the story face. */
+function expressionForEmotion(emotion: Emotion, storyExpression: ExpressionId): ExpressionId {
+  switch (emotion) {
+    case 'shock':
+      return 'shocked';
+    case 'panic':
+      return 'panic';
+    case 'angry':
+      return 'angry';
+    case 'sad':
+      return 'deadpan';
+    case 'laugh':
+      return 'laugh';
+    case 'happy':
+      return 'smile';
+    default:
+      return storyExpression;
+  }
 }
 
 function evaluateCharacterKeyframes(keyframes: CharacterKeyframe[], frame: number): CharacterKeyframe {
@@ -113,11 +133,11 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory; shadow
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
 
-  // Block the first frame until the real avatar images are decoded.
-  const [avatarHandle] = React.useState(() => delayRender('roblox-avatars'));
+  // Block the first frame until the face images are decoded.
+  const [faceHandle] = React.useState(() => delayRender('faces'));
   React.useEffect(() => {
-    preloadAvatarImages().then(() => continueRender(avatarHandle));
-  }, [avatarHandle]);
+    preloadFaceImages().then(() => continueRender(faceHandle));
+  }, [faceHandle]);
 
   const currentScene =
     story.scenes.find((s) => frame >= s.startFrame && frame < s.endFrame) ||
@@ -127,6 +147,7 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory; shadow
   // always matches what the narrator says.
   const activeCaption = story.captions.find((c) => frame >= c.startFrame && frame < c.endFrame);
   const emotion = emotionForText(activeCaption?.text);
+  const talking = Boolean(activeCaption);
 
   const exterior = LOCATION_INFO[currentScene.location]?.exterior ?? false;
   const overview = currentScene.location === 'town_overview';
@@ -183,19 +204,19 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory; shadow
           ([charId, keyframes]) => {
             if (!keyframes || keyframes.length === 0) return null;
             const state = evaluateCharacterKeyframes(keyframes, frame);
+            const look = lookForActor(charId, story.cast);
             return (
-              <AvatarSprite
+              <R6Character
                 key={charId}
-                actorId={charId}
+                look={look}
                 position={state.position}
                 rotationY={state.rotationY}
                 rotationX={state.rotationX}
                 rotationZ={state.rotationZ}
                 anim={state.anim}
-                expression={state.expression}
-                emotion={emotion}
+                expression={expressionForEmotion(emotion, state.expression)}
+                talking={talking}
                 prop={state.prop}
-                scale={lookForActor(charId, story.cast).scale ?? 1}
               />
             );
           }

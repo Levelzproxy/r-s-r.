@@ -470,7 +470,17 @@ export function lookForActor(actorId: string, cast?: Record<string, CharacterLoo
   let entry: CharacterLookOverride | undefined =
     typeof raw === 'string' ? { extends: raw } : (raw as CharacterLookOverride | undefined);
   if (actorId === 'hero') {
-    entry = { ...(entry ?? {}), skin: MAIN_AVATAR_SKIN };
+    // The hero is the user's own Roblox avatar: white suit, silver skin,
+    // spiky white hair and the silver crown.
+    entry = {
+      ...(entry ?? {}),
+      skin: MAIN_AVATAR_SKIN,
+      hair: { style: 'spikyAnime', color: 'white', highlight: '#FFFFFF' },
+      top: { style: 'suit', color: 'white', secondary: 'black', sleeves: 'long' },
+      bottom: { style: 'pants', color: 'white' },
+      shoes: { style: 'formal', color: 'black', sole: 'black' },
+      accessories: [{ type: 'crown', color: '#E5E7EB' }],
+    };
   } else if (entry) {
     const generic = entry.skin === undefined || entry.skin === 'light' || entry.skin === 'fair' || entry.skin === 'medium' || entry.skin === 'porcelain';
     if (generic) {
