@@ -14,6 +14,13 @@ import { preloadAvatarTextures } from './characters/avatarTextures';
 import { Emotion, emotionForText } from './characters/emotion';
 import { LOCATION_INFO } from './environments/locations';
 
+function lerpAngle(a: number, b: number, t: number): number {
+  let diff = b - a;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  return a + diff * t;
+}
+
 function dist3(a: [number, number, number], b: [number, number, number]): number {
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
@@ -69,7 +76,7 @@ function evaluateCharacterKeyframes(keyframes: CharacterKeyframe[], frame: numbe
           THREE.MathUtils.lerp(k0.position[1], k1.position[1], t),
           THREE.MathUtils.lerp(k0.position[2], k1.position[2], t),
         ],
-        rotationY: THREE.MathUtils.lerp(k0.rotationY, k1.rotationY, t),
+        rotationY: lerpAngle(k0.rotationY, k1.rotationY, t),
         rotationX: THREE.MathUtils.lerp(k0.rotationX ?? 0, k1.rotationX ?? 0, t),
         rotationZ: THREE.MathUtils.lerp(k0.rotationZ ?? 0, k1.rotationZ ?? 0, t),
         anim: fixAnim(k0.anim, moving),

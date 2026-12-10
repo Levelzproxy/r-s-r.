@@ -124,7 +124,7 @@ jobs:
             exit 0
           fi
           mkdir -p out/parts
-          node node_modules/@remotion/cli/remotion-cli.js render out/bundle RobloxShort out/parts/part-${START}.mp4 --gl=swangle --concurrency=4 --frames=${START}-${END} --muted --log=error
+          node node_modules/@remotion/cli/remotion-cli.js render out/bundle RobloxShort out/parts/part-${START}.mp4 --gl=angle --concurrency=2 --frames=${START}-${END} --muted --log=error
       - name: Upload slice
         if: always()
         uses: actions/upload-artifact@v4

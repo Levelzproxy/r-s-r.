@@ -702,16 +702,16 @@ export const R6Character: React.FC<R6CharacterProps> = ({
 
   // Talking gestures: hands lift and beat with the voice, head nods a little.
   // They add to whatever the walk / idle animation is doing.
-  if (talking && (anim === 'idle' || anim === 'sleep' || anim === 'walk')) {
+  if (talking && anim === 'idle') {
     const beat = Math.sin(t * 6.2);
     const beat2 = Math.cos(t * 4.4);
-    rShoulderX += -0.55 + beat * 0.28;
-    rShoulderZ += -0.16 - beat2 * 0.12;
-    lShoulderX += -0.22 + beat2 * 0.2;
-    lShoulderZ += 0.14 + beat * 0.1;
-    neckRotX += beat2 * 0.05;
-    neckRotY += beat * 0.07;
-    torsoRotZ += beat * 0.02;
+    rShoulderX += -0.45 + beat * 0.22;
+    rShoulderZ += -0.12 - beat2 * 0.1;
+    lShoulderX += -0.18 + beat2 * 0.16;
+    lShoulderZ += 0.12 + beat * 0.08;
+    neckRotX += beat2 * 0.04;
+    neckRotY += beat * 0.06;
+    torsoRotZ += beat * 0.015;
   }
 
   return (
