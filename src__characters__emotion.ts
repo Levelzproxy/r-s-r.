@@ -10,16 +10,16 @@ export type Emotion = 'neutral' | 'happy' | 'laugh' | 'shock' | 'panic' | 'angry
 const RULES: Array<[Emotion, string[]]> = [
   [
     'panic',
-    ['ran', 'run ', 'runs', 'scared', 'terrified', 'trembl', 'froze', 'frozen', 'cornered', 'runs away', 'sprinting', 'chased'],
+    ['ran', 'run ', 'runs', 'scared', 'terrified', 'trembl', 'froze', 'frozen', 'cornered', 'runs away', 'sprinting', 'chased', 'gasped', 'grabbed', 'rockets', 'sentenced', 'locked', 'climbed', 'fever'],
   ],
   [
     'shock',
-    ['shocked', 'suddenly', 'crack', 'cracked', 'glitch', 'glitched', 'turned red', 'stopped', 'freeze', 'waited', 'silence', 'realised', 'realized'],
+    ['shocked', 'suddenly', 'crack', 'cracked', 'glitch', 'glitched', 'turned red', 'stopped', 'freeze', 'waited', 'silence', 'realised', 'realized', 'sneezed', 'announced', 'drifted'],
   ],
-  ['angry', ['shout', 'shouted', 'yell', 'yelled', 'scream', 'angry', 'bully', 'snapped', 'demanded', 'growled', 'fist']],
-  ['sad', ['cried', 'cry', 'crying', 'tears', 'sad', 'never speak', 'sorry', 'grief', 'sighed']],
-  ['laugh', ['laughed', 'laugh', 'laughing', 'giggled', 'joked', 'mocked', 'sneered']],
-  ['happy', ['smiled', 'smile', 'happy', 'won', 'safe', 'thanked', 'proud', 'hugged', 'cheered', 'celebrated']],
+  ['angry', ['shout', 'shouted', 'yell', 'yelled', 'scream', 'angry', 'bully', 'snapped', 'demanded', 'growled', 'fist', 'searched']],
+  ['sad', ['cried', 'cry', 'crying', 'tears', 'sad', 'never speak', 'sorry', 'grief', 'sighed', 'alone']],
+  ['laugh', ['laughed', 'laugh', 'laughing', 'giggled', 'joked', 'mocked', 'sneered', 'cheered']],
+  ['happy', ['smiled', 'smile', 'happy', 'won', 'safe', 'thanked', 'proud', 'hugged', 'cheered', 'celebrated', 'safe']],
 ];
 
 /** Pick the feeling of one narration line from its words. */
