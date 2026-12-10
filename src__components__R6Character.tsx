@@ -261,7 +261,7 @@ function applyBoxUVs(mesh: THREE.Mesh | null, sx: number, sy: number, sz: number
   geo.userData.boxUvApplied = true;
 }
 
-function createWordCounterTexture(prop: PropId): THREE.CanvasTexture | null {
+export function createWordCounterTexture(prop: PropId): THREE.CanvasTexture | null {
   const configs: Partial<Record<PropId, { label: string; sub?: string; border: string; glow: string; textCol: string }>> = {
     counter_high: { label: '912,450', sub: 'WORDS LEFT', border: '#38BDF8', glow: '#0284C7', textCol: '#F8FAFC' },
     counter_mid: { label: '42,810', sub: 'WORDS LEFT', border: '#4ADE80', glow: '#16A34A', textCol: '#F8FAFC' },

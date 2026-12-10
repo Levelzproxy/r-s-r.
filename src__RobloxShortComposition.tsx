@@ -4,12 +4,13 @@ import { AbsoluteFill, Audio, continueRender, delayRender, interpolate, staticFi
 import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
 import { CharacterId, CharacterKeyframe, CameraShot, RobloxShortStory, AnimationMode } from './types/schema';
-import { R6Character } from './components/R6Character';
+import { AvatarSprite } from './components/AvatarSprite';
 import { EnvironmentSwitch } from './environments/Environments';
 import { ShortsHUD } from './components/ShortsHUD';
 import { CURRENT_STORY } from './story/currentStory';
 import { lookForActor } from './characters/look';
-import { preloadFaceImages } from './characters/faceImages';
+import { preloadAvatarImages } from './characters/avatarSprites';
+import { emotionForText } from './characters/emotion';
 import { LOCATION_INFO } from './environments/locations';
 
 function dist3(a: [number, number, number], b: [number, number, number]): number {
@@ -112,15 +113,20 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory; shadow
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
 
-  // Block the first frame until the exact AltiWyre face images are decoded.
-  const [faceHandle] = React.useState(() => delayRender('altiwyre-faces'));
+  // Block the first frame until the real avatar images are decoded.
+  const [avatarHandle] = React.useState(() => delayRender('roblox-avatars'));
   React.useEffect(() => {
-    preloadFaceImages().then(() => continueRender(faceHandle));
-  }, [faceHandle]);
+    preloadAvatarImages().then(() => continueRender(avatarHandle));
+  }, [avatarHandle]);
 
   const currentScene =
     story.scenes.find((s) => frame >= s.startFrame && frame < s.endFrame) ||
     story.scenes[story.scenes.length - 1];
+
+  // The narration line playing now sets the feeling, so the body language
+  // always matches what the narrator says.
+  const activeCaption = story.captions.find((c) => frame >= c.startFrame && frame < c.endFrame);
+  const emotion = emotionForText(activeCaption?.text);
 
   const exterior = LOCATION_INFO[currentScene.location]?.exterior ?? false;
   const overview = currentScene.location === 'town_overview';
@@ -178,16 +184,18 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory; shadow
             if (!keyframes || keyframes.length === 0) return null;
             const state = evaluateCharacterKeyframes(keyframes, frame);
             return (
-              <R6Character
+              <AvatarSprite
                 key={charId}
-                look={lookForActor(charId, story.cast)}
+                actorId={charId}
                 position={state.position}
                 rotationY={state.rotationY}
                 rotationX={state.rotationX}
                 rotationZ={state.rotationZ}
                 anim={state.anim}
                 expression={state.expression}
+                emotion={emotion}
                 prop={state.prop}
+                scale={lookForActor(charId, story.cast).scale ?? 1}
               />
             );
           }
