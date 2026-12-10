@@ -31,6 +31,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: 'npm'
       - run: npm ci
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
@@ -38,6 +39,8 @@ jobs:
         run: node node_modules/@remotion/cli/remotion-cli.js browser ensure
       - name: Generate a new story
         run: python3 scripts/generate_story.py
+      - name: Fetch real avatar body colors
+        run: python3 scripts/fetch_avatar.py
       - name: Build audio and story
         run: python3 scripts/make_short.py stories/auto.py
       - name: Write duration file
@@ -69,7 +72,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        start: [0, 55, 110, 165, 220, 275, 330, 385, 440, 495, 550, 605, 660, 715, 770, 825, 880, 935, 990, 1045, 1100, 1155, 1210, 1265]
+        start: [0, 110, 220, 330, 440, 550, 660, 770, 880, 990, 1100, 1210]
     steps:
       - uses: actions/checkout@v4
       - name: Rebuild folders
@@ -77,6 +80,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: 'npm'
       - run: npm ci
       - name: Ensure Chrome
         run: node node_modules/@remotion/cli/remotion-cli.js browser ensure
@@ -105,14 +109,14 @@ jobs:
             echo "skip slice $START (beyond duration $DUR)"
             exit 0
           fi
-          END=$(( START + 54 ))
+          END=$(( START + 109 ))
           if [ "$END" -ge "$DUR" ]; then END=$(( DUR - 1 )); fi
           if [ "$END" -lt "$START" ]; then
             echo "skip empty slice"
             exit 0
           fi
           mkdir -p out/parts
-          node node_modules/@remotion/cli/remotion-cli.js render out/bundle RobloxShort out/parts/part-${START}.mp4 --gl=swangle --concurrency=3 --frames=${START}-${END} --muted --log=error
+          node node_modules/@remotion/cli/remotion-cli.js render out/bundle RobloxShort out/parts/part-${START}.mp4 --gl=swangle --concurrency=4 --frames=${START}-${END} --muted --log=error
       - name: Upload slice
         if: always()
         uses: actions/upload-artifact@v4

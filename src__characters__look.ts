@@ -86,6 +86,7 @@ export const CLOTH_COLORS = {
 export type ClothColorName = keyof typeof CLOTH_COLORS;
 
 /** Palette name or any hex (#RRGGBB). */
+import { MAIN_AVATAR_SKIN, RANDOM_AVATAR_SKINS } from './avatarColors';
 export type ColorInput = ClothColorName | HairColorName | SkinToneName | (string & {});
 
 // ---------------------------------------------------------------------------
@@ -458,11 +459,29 @@ export function buildLook(input: CharacterLookInput | undefined, fallbackPreset:
 }
 
 /** Resolve an actor id to a look: story cast entry → preset with same name → fallback. */
+function hashStr(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
 export function lookForActor(actorId: string, cast?: Record<string, CharacterLookInput>): CharacterLook {
-  const entry = cast?.[actorId];
+  const raw = cast?.[actorId];
+  let entry: CharacterLookOverride | undefined =
+    typeof raw === 'string' ? { extends: raw } : (raw as CharacterLookOverride | undefined);
+  if (actorId === 'hero') {
+    entry = { ...(entry ?? {}), skin: MAIN_AVATAR_SKIN };
+  } else if (entry) {
+    const generic = entry.skin === undefined || entry.skin === 'light' || entry.skin === 'fair' || entry.skin === 'medium' || entry.skin === 'porcelain';
+    if (generic) {
+      const pool = RANDOM_AVATAR_SKINS.length ? RANDOM_AVATAR_SKINS : [MAIN_AVATAR_SKIN];
+      entry = { ...entry, skin: pool[hashStr(actorId) % pool.length] };
+    }
+  }
   if (entry) return buildLook(entry);
   if (actorId in CHARACTER_PRESETS) return CHARACTER_PRESETS[actorId as PresetName];
-  return CHARACTER_PRESETS.kid_boy;
+  const pool = RANDOM_AVATAR_SKINS.length ? RANDOM_AVATAR_SKINS : [MAIN_AVATAR_SKIN];
+  return buildLook({ extends: 'kid_boy', skin: pool[hashStr(actorId) % pool.length] });
 }
 
 function stripUndefined<T extends object>(o: T): Partial<T> {

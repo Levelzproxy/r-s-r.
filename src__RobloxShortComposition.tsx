@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
-import { CharacterId, CharacterKeyframe, CameraShot, RobloxShortStory } from './types/schema';
+import { CharacterId, CharacterKeyframe, CameraShot, RobloxShortStory, AnimationMode } from './types/schema';
 import { R6Character } from './components/R6Character';
 import { EnvironmentSwitch } from './environments/Environments';
 import { ShortsHUD } from './components/ShortsHUD';
@@ -11,13 +11,25 @@ import { CURRENT_STORY } from './story/currentStory';
 import { lookForActor } from './characters/look';
 import { LOCATION_INFO } from './environments/locations';
 
+function dist3(a: [number, number, number], b: [number, number, number]): number {
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
+function fixAnim(anim: AnimationMode, moving: boolean): AnimationMode {
+  if (!moving && (anim === 'walk' || anim === 'sprint')) return 'idle';
+  return anim;
+}
+
 function evaluateCharacterKeyframes(keyframes: CharacterKeyframe[], frame: number): CharacterKeyframe {
   if (keyframes.length === 1 || frame <= keyframes[0].frame) {
-    return keyframes[0];
+    const k = keyframes[0];
+    // No movement possible with a single keyframe: never play a walk cycle.
+    return { ...k, anim: fixAnim(k.anim, false) };
   }
   const last = keyframes[keyframes.length - 1];
   if (frame >= last.frame) {
-    return last;
+    // Holding the final pose: downgrade walk/sprint to idle.
+    return { ...last, anim: fixAnim(last.anim, false) };
   }
 
   for (let i = 0; i < keyframes.length - 1; i++) {
@@ -26,6 +38,7 @@ function evaluateCharacterKeyframes(keyframes: CharacterKeyframe[], frame: numbe
     if (frame >= k0.frame && frame <= k1.frame) {
       const span = Math.max(1, k1.frame - k0.frame);
       const t = (frame - k0.frame) / span;
+      const moving = dist3(k0.position, k1.position) > 0.05;
       return {
         frame,
         position: [
@@ -36,7 +49,7 @@ function evaluateCharacterKeyframes(keyframes: CharacterKeyframe[], frame: numbe
         rotationY: THREE.MathUtils.lerp(k0.rotationY, k1.rotationY, t),
         rotationX: THREE.MathUtils.lerp(k0.rotationX ?? 0, k1.rotationX ?? 0, t),
         rotationZ: THREE.MathUtils.lerp(k0.rotationZ ?? 0, k1.rotationZ ?? 0, t),
-        anim: k0.anim,
+        anim: fixAnim(k0.anim, moving),
         expression: k0.expression,
         prop: k0.prop,
         chatBubble: k0.chatBubble,
@@ -44,7 +57,7 @@ function evaluateCharacterKeyframes(keyframes: CharacterKeyframe[], frame: numbe
     }
   }
 
-  return last;
+  return { ...last, anim: fixAnim(last.anim, false) };
 }
 
 const CameraRig: React.FC<{ shots: CameraShot[]; frame: number }> = ({ shots, frame }) => {
