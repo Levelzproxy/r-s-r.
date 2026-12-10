@@ -12,7 +12,7 @@ HALF = math.pi / 2          # rotationY: 0 faces the camera (+Z), HALF faces +X 
 OFF = [0, -80, 0]           # parking spot for an actor that is swapped out (other hair, crown, ...)
 MIN_GAP = 4.5               # min distance between two actor centers (an R6 actor is ~4 studs wide with arms)
 SHOT_MIN = 1.0              # seconds: shorter shots feel like glitches
-SHOT_MAX = 2.8              # seconds: the references cut every ~1.2-3 s; never hold a shot longer than this
+SHOT_MAX = 2.4              # seconds: measured p90 shot length 2.4s; Gneef cuts every ~1.4s median
 
 
 # ---------------------------------------------------------------------------

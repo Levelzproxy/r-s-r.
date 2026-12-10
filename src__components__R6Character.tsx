@@ -127,12 +127,12 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     ctx.ellipse(cx - 70, cy - 30, 10, 14, 0, 0, Math.PI * 2);
     ctx.ellipse(cx + 70, cy - 30, 10, 14, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.lineWidth = 12;
+    ctx.lineWidth = 18;
     ctx.beginPath();
     ctx.ellipse(cx, cy + 40, 30, 20, 0, 0, Math.PI * 2);
     ctx.stroke();
   } else if (expression === 'angry') {
-    ctx.lineWidth = 14;
+    ctx.lineWidth = 20;
     ctx.beginPath();
     ctx.moveTo(cx - 100, cy - 80);
     ctx.lineTo(cx - 35, cy - 55);
@@ -143,12 +143,12 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     ctx.ellipse(cx - 68, cy - 26, 18, 24, 0, 0, Math.PI * 2);
     ctx.ellipse(cx + 68, cy - 26, 18, 24, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.lineWidth = 14;
+    ctx.lineWidth = 20;
     ctx.beginPath();
     ctx.arc(cx, cy + 80, 48, 1.2 * Math.PI, 1.8 * Math.PI, false);
     ctx.stroke();
   } else if (expression === 'laugh') {
-    ctx.lineWidth = 12;
+    ctx.lineWidth = 18;
     ctx.beginPath();
     ctx.arc(cx - 66, cy - 24, 26, 1.1 * Math.PI, 1.9 * Math.PI, false);
     ctx.stroke();
@@ -162,7 +162,7 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(cx - 50, cy + 20, 100, 18);
   } else if (expression === 'deadpan') {
-    ctx.lineWidth = 12;
+    ctx.lineWidth = 18;
     ctx.beginPath();
     ctx.moveTo(cx - 95, cy - 40);
     ctx.lineTo(cx - 35, cy - 40);
@@ -179,7 +179,7 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     ctx.stroke();
   } else {
     // Classic Roblox smile
-    ctx.lineWidth = 12;
+    ctx.lineWidth = 18;
     ctx.beginPath();
     ctx.arc(cx - 66, cy - 58, 30, 1.2 * Math.PI, 1.8 * Math.PI, false);
     ctx.stroke();
@@ -190,7 +190,7 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     ctx.ellipse(cx - 66, cy - 30, 16, 24, 0, 0, Math.PI * 2);
     ctx.ellipse(cx + 66, cy - 30, 16, 24, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.lineWidth = 14;
+    ctx.lineWidth = 20;
     ctx.beginPath();
     ctx.arc(cx, cy - 4, 72, 0.22 * Math.PI, 0.78 * Math.PI, false);
     ctx.stroke();
@@ -280,7 +280,7 @@ function createWordCounterTexture(prop: PropId): THREE.CanvasTexture | null {
   // Dark rounded hologram pill with glowing border
   ctx.fillStyle = 'rgba(9, 13, 22, 0.90)';
   ctx.strokeStyle = cfg.border;
-  ctx.lineWidth = 14;
+  ctx.lineWidth = 20;
   ctx.beginPath();
   ctx.roundRect(16, 16, w - 32, h - 32, 48);
   ctx.fill();

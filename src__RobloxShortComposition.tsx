@@ -80,6 +80,14 @@ const CameraRig: React.FC<{ shots: CameraShot[]; frame: number }> = ({ shots, fr
   }
   camera.lookAt(targetX, targetY, targetZ);
 
+  // Dutch roll: ~37% of shots roll 2-5 deg at ~3.3 deg/s (measured from Gneef shorts)
+  const rollHash = ((activeShot.startFrame * 2654435761) >>> 0) / 4294967296;
+  if (rollHash < 0.37) {
+    const rollDeg = (2 + rollHash * 8) * (rollHash < 0.5 ? 1 : -1);
+    const rollRad = (rollDeg * Math.PI / 180) * progress;
+    camera.rotation.z += rollRad;
+  }
+
   return null;
 };
 
