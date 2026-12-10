@@ -92,6 +92,14 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
   ctx.lineJoin = 'round';
 
   // Classic simple Roblox face
+  // Eye whites (Gneef style: big white eyes with highlight)
+  if (expression !== 'sleeping') {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.ellipse(cx - 66, cy - 30, 22, 30, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 66, cy - 30, 22, 30, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.fillStyle = '#141414';
   ctx.beginPath();
   if (expression === 'sleeping') {
@@ -193,6 +201,17 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     ctx.beginPath();
     ctx.arc(cx - 60, cy - 40, 5, 0, Math.PI * 2);
     ctx.arc(cx + 60, cy - 40, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // Eye highlights (Gneef style)
+  if (expression !== 'sleeping') {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.globalAlpha = 0.9;
+    ctx.beginPath();
+    ctx.arc(cx - 60, cy - 42, 6, 0, Math.PI * 2);
+    ctx.arc(cx + 60, cy - 42, 6, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
   }
