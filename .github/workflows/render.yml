@@ -45,6 +45,10 @@ jobs:
         env:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
         run: python3 scripts/fetch_avatar_assets.py
+      - name: Fetch exact face assets
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: python3 scripts/fetch_face_assets.py
       - name: Build audio and story
         run: python3 scripts/make_short.py stories/auto.py
       - name: Write duration file

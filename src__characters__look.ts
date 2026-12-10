@@ -191,6 +191,8 @@ export interface CharacterLook {
   shirtTexture?: string;
   /** Optional exact Roblox pants template PNG path (under public/) to use for the legs. */
   pantsTexture?: string;
+  /** Optional exact Roblox face texture PNG path (under public/) to use for the head. */
+  faceTexture?: string;
 }
 
 /** Partial look that optionally starts from a preset and overrides parts of it. */
@@ -210,6 +212,7 @@ export interface CharacterLookOverride {
   scale?: number;
   shirtTexture?: string;
   pantsTexture?: string;
+  faceTexture?: string;
 }
 
 export type CharacterLookInput = PresetName | CharacterLookOverride;
@@ -454,6 +457,7 @@ export function buildLook(input: CharacterLookInput | undefined, fallbackPreset:
       scale: input.scale,
       shirtTexture: input.shirtTexture,
       pantsTexture: input.pantsTexture,
+      faceTexture: input.faceTexture,
     }),
     hair: {
       ...base.hair,
@@ -491,6 +495,7 @@ export function lookForActor(actorId: string, cast?: Record<string, CharacterLoo
       accessories: [{ type: 'crown', color: '#E5E7EB' }],
       shirtTexture: 'avatars/hero/shirt.png',
       pantsTexture: 'avatars/hero/pants.png',
+      faceTexture: 'avatars/hero/face.png',
     };
   } else if (entry) {
     const generic = entry.skin === undefined || entry.skin === 'light' || entry.skin === 'fair' || entry.skin === 'medium' || entry.skin === 'porcelain';
@@ -501,14 +506,14 @@ export function lookForActor(actorId: string, cast?: Record<string, CharacterLoo
     // Use a real random user's downloaded shirt/pants textures when available.
     if (entry.shirtTexture === undefined) {
       const uid = AVATAR_POOL_UIDS[hashStr(actorId) % AVATAR_POOL_UIDS.length];
-      entry = { ...entry, shirtTexture: `avatars/${uid}/shirt.png`, pantsTexture: `avatars/${uid}/pants.png` };
+      entry = { ...entry, shirtTexture: `avatars/${uid}/shirt.png`, pantsTexture: `avatars/${uid}/pants.png`, faceTexture: `avatars/${uid}/face.png` };
     }
   }
   if (entry) return buildLook(entry);
   if (actorId in CHARACTER_PRESETS) return CHARACTER_PRESETS[actorId as PresetName];
   const pool = RANDOM_AVATAR_SKINS.length ? RANDOM_AVATAR_SKINS : [MAIN_AVATAR_SKIN];
   const uid = AVATAR_POOL_UIDS[hashStr(actorId) % AVATAR_POOL_UIDS.length];
-  return buildLook({ extends: 'kid_boy', skin: pool[hashStr(actorId) % pool.length], shirtTexture: `avatars/${uid}/shirt.png`, pantsTexture: `avatars/${uid}/pants.png` });
+  return buildLook({ extends: 'kid_boy', skin: pool[hashStr(actorId) % pool.length], shirtTexture: `avatars/${uid}/shirt.png`, pantsTexture: `avatars/${uid}/pants.png`, faceTexture: `avatars/${uid}/face.png` });
 }
 
 function stripUndefined<T extends object>(o: T): Partial<T> {

@@ -14,9 +14,11 @@ function candidatePaths(): string[] {
   const paths: string[] = [];
   paths.push('avatars/hero/shirt.png');
   paths.push('avatars/hero/pants.png');
+  paths.push('avatars/hero/face.png');
   for (const uid of AVATAR_POOL_UIDS) {
     paths.push(`avatars/${uid}/shirt.png`);
     paths.push(`avatars/${uid}/pants.png`);
+    paths.push(`avatars/${uid}/face.png`);
   }
   return paths;
 }

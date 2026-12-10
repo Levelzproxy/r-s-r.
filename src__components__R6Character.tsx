@@ -15,7 +15,7 @@ import {
 import { createJeansTexture, createSleeveTexture, createTopTexture, shade, sleeveColorFor } from '../characters/clothing';
 import { FacialHairMesh, HeadAccessory } from '../characters/Accessories';
 import { getFaceImage } from '../characters/faceImages';
-import { getRegionTexture, SHIRT_REGIONS, PANTS_FRONT_REGION, PANTS_LEFT_FRONT_REGION } from '../characters/avatarTextures';
+import { getRegionTexture, getAvatarImage, SHIRT_REGIONS, PANTS_FRONT_REGION, PANTS_LEFT_FRONT_REGION } from '../characters/avatarTextures';
 
 interface R6CharacterProps {
   /** Full look from the character constructor (see src/characters/look.ts). */
@@ -38,7 +38,7 @@ interface FaceExtras {
 }
 
 
-function createFaceTexture(skinColor: string, expression: ExpressionId, extras: FaceExtras = {}): THREE.CanvasTexture {
+function createFaceTexture(skinColor: string, expression: ExpressionId, extras: FaceExtras = {}, realFaceImg: HTMLImageElement | null = null): THREE.CanvasTexture {
   const w = 512;
   const h = 512;
   const canvas = document.createElement('canvas');
@@ -48,6 +48,15 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
 
   ctx.fillStyle = skinColor;
   ctx.fillRect(0, 0, w, h);
+
+  // Prefer the user's real Roblox face texture when available.
+  if (realFaceImg) {
+    ctx.drawImage(realFaceImg, 0, 0, w, h);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  }
 
   const cx = w * 0.5;
   const cy = h * 0.52;
@@ -509,14 +518,15 @@ export const R6Character: React.FC<R6CharacterProps> = ({
   const facialHairColor = resolveColor(look.facialHairColor, hair.color);
 
   const headGeo = useMemo(() => buildBeveledHeadGeometry(), []);
+  const realFaceImg = look?.faceTexture ? getAvatarImage(look.faceTexture) : null;
   const faceTexture = useMemo(
     () =>
       createFaceTexture(skin, expression, {
         freckles: look.freckles,
         blush: look.blush,
         stubble: facialHair === 'stubble' || facialHair === 'beard' ? facialHairColor : undefined,
-      }),
-    [skin, expression, look.freckles, look.blush, facialHair, facialHairColor]
+      }, realFaceImg),
+    [skin, expression, look.freckles, look.blush, facialHair, facialHairColor, realFaceImg]
   );
   // Exact Roblox shirt template regions, when a downloaded texture is available.
   const shirtFrontTex = getRegionTexture(look.shirtTexture, SHIRT_REGIONS.front);
