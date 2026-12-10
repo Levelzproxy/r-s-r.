@@ -149,7 +149,11 @@ jobs:
           name: audio
           path: .
       - name: Install ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        run: |
+          python3 -m pip install --quiet imageio-ffmpeg
+          FFMPEG=$(python3 -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
+          sudo ln -sf "$FFMPEG" /usr/local/bin/ffmpeg
+          ffmpeg -version | head -1
       - name: Concat and mux
         run: |
           ls parts
