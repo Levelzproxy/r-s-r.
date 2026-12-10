@@ -96,8 +96,8 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
   if (expression !== 'sleeping') {
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
-    ctx.ellipse(cx - 68, cy - 32, 28, 36, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 68, cy - 32, 28, 36, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 70, cy - 34, 32, 40, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 70, cy - 34, 32, 40, 0, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.fillStyle = '#141414';
@@ -187,8 +187,8 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     ctx.arc(cx + 66, cy - 58, 30, 1.2 * Math.PI, 1.8 * Math.PI, false);
     ctx.stroke();
     ctx.beginPath();
-    ctx.ellipse(cx - 68, cy - 32, 20, 28, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 68, cy - 32, 20, 28, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 70, cy - 34, 24, 32, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 70, cy - 34, 24, 32, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.lineWidth = 20;
     ctx.beginPath();
