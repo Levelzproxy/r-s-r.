@@ -41,12 +41,16 @@ jobs:
         run: python3 scripts/generate_story.py
       - name: Fetch real avatar body colors
         run: python3 scripts/fetch_avatar.py
+      - name: Fetch exact avatar assets
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: python3 scripts/fetch_avatar_assets.py
       - name: Build audio and story
         run: python3 scripts/make_short.py stories/auto.py
       - name: Write duration file
         run: python3 -c "import json;print(json.load(open('public/kokoro-cues.json'))['durationInFrames'])" > duration.txt
       - name: Bundle
-        run: rm -rf out/bundle && node node_modules/@remotion/cli/remotion-cli.js bundle src/index.ts --out-dir=out/bundle
+        run: node node_modules/@remotion/cli/remotion-cli.js bundle src/index.ts --out-dir=out/bundle
       - name: Upload bundle
         uses: actions/upload-artifact@v4
         with:

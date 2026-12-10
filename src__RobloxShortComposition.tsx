@@ -10,6 +10,7 @@ import { ShortsHUD } from './components/ShortsHUD';
 import { CURRENT_STORY } from './story/currentStory';
 import { lookForActor } from './characters/look';
 import { preloadFaceImages } from './characters/faceImages';
+import { preloadAvatarTextures } from './characters/avatarTextures';
 import { Emotion, emotionForText } from './characters/emotion';
 import { LOCATION_INFO } from './environments/locations';
 
@@ -135,9 +136,13 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory; shadow
 
   // Block the first frame until the face images are decoded.
   const [faceHandle] = React.useState(() => delayRender('faces'));
+  const [avatarHandle] = React.useState(() => delayRender('avatars'));
   React.useEffect(() => {
     preloadFaceImages().then(() => continueRender(faceHandle));
   }, [faceHandle]);
+  React.useEffect(() => {
+    preloadAvatarTextures().then(() => continueRender(avatarHandle));
+  }, [avatarHandle]);
 
   const currentScene =
     story.scenes.find((s) => frame >= s.startFrame && frame < s.endFrame) ||

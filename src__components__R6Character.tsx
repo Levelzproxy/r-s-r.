@@ -15,6 +15,7 @@ import {
 import { createJeansTexture, createSleeveTexture, createTopTexture, shade, sleeveColorFor } from '../characters/clothing';
 import { FacialHairMesh, HeadAccessory } from '../characters/Accessories';
 import { getFaceImage } from '../characters/faceImages';
+import { getRegionTexture, SHIRT_REGIONS, PANTS_FRONT_REGION, PANTS_LEFT_FRONT_REGION } from '../characters/avatarTextures';
 
 interface R6CharacterProps {
   /** Full look from the character constructor (see src/characters/look.ts). */
@@ -393,10 +394,16 @@ const Leg: React.FC<{
   bottomColor: string;
   legColor: string;
   jeansTexture: THREE.Texture | null;
+  pantsTexturePath?: string;
+  legSide?: 'left' | 'right';
   shoeStyle: 'sneakers' | 'boots' | 'formal';
   shoeColor: string;
   soleColor: string;
-}> = ({ bottomStyle, bottomColor, legColor, jeansTexture, shoeStyle, shoeColor, soleColor }) => {
+}> = ({ bottomStyle, bottomColor, legColor, jeansTexture, pantsTexturePath, legSide, shoeStyle, shoeColor, soleColor }) => {
+  const pantsFrontTex = getRegionTexture(
+    pantsTexturePath,
+    legSide === 'left' ? PANTS_LEFT_FRONT_REGION : PANTS_FRONT_REGION
+  );
   const fullPants = bottomStyle === 'pants' || bottomStyle === 'jeans';
   return (
     <>
@@ -412,6 +419,18 @@ const Leg: React.FC<{
           <mesh position={[0, -0.84, 0]}>
             <boxGeometry args={[0.95, 1.6, 1.005]} />
             <meshStandardMaterial map={jeansTexture} roughness={0.7} />
+          </mesh>
+        </>
+      )}
+      {pantsFrontTex && fullPants && (
+        <>
+          <mesh position={[0, -0.84, 0]}>
+            <boxGeometry args={[1.005, 1.6, 0.95]} />
+            <meshStandardMaterial map={pantsFrontTex} roughness={0.7} />
+          </mesh>
+          <mesh position={[0, -0.84, 0]}>
+            <boxGeometry args={[0.95, 1.6, 1.005]} />
+            <meshStandardMaterial map={pantsFrontTex} roughness={0.7} />
           </mesh>
         </>
       )}
@@ -499,13 +518,37 @@ export const R6Character: React.FC<R6CharacterProps> = ({
       }),
     [skin, expression, look.freckles, look.blush, facialHair, facialHairColor]
   );
+  // Exact Roblox shirt template regions, when a downloaded texture is available.
+  const shirtFrontTex = getRegionTexture(look.shirtTexture, SHIRT_REGIONS.front);
+  const shirtBackTex = getRegionTexture(look.shirtTexture, SHIRT_REGIONS.back);
+  const shirtLeftTex = getRegionTexture(look.shirtTexture, SHIRT_REGIONS.left);
+  const shirtRightTex = getRegionTexture(look.shirtTexture, SHIRT_REGIONS.right);
+  const shirtTopTex = getRegionTexture(look.shirtTexture, SHIRT_REGIONS.top);
+  const shirtBottomTex = getRegionTexture(look.shirtTexture, SHIRT_REGIONS.bottom);
+
   const torsoMaterials = useMemo(() => {
+    const hasExact = !!shirtFrontTex && !!shirtBackTex;
+    if (hasExact) {
+      const mk = (tex: THREE.CanvasTexture | null, fallbackFace: 'front' | 'back' | 'side') =>
+        new THREE.MeshStandardMaterial({
+          map: tex ?? createTopTexture(topStyle, topColor, topSecondary, skin, fallbackFace),
+          roughness: 0.5,
+        });
+      // BoxGeometry face order: +x, -x, +y, -y, +z (front), -z (back)
+      return [
+        mk(shirtRightTex, 'side'),
+        mk(shirtLeftTex, 'side'),
+        mk(shirtTopTex, 'side'),
+        mk(shirtBottomTex, 'side'),
+        mk(shirtFrontTex, 'front'),
+        mk(shirtBackTex, 'back'),
+      ];
+    }
     const mk = (face: 'front' | 'back' | 'side') =>
       new THREE.MeshStandardMaterial({ map: createTopTexture(topStyle, topColor, topSecondary, skin, face), roughness: 0.5 });
     const side = mk('side');
-    // BoxGeometry face order: +x, -x, +y, -y, +z (front), -z (back)
     return [side, side, side, side, mk('front'), mk('back')];
-  }, [topStyle, topColor, topSecondary, skin]);
+  }, [topStyle, topColor, topSecondary, skin, shirtFrontTex, shirtBackTex, shirtLeftTex, shirtRightTex, shirtTopTex, shirtBottomTex]);
   const sleeveTexture = useMemo(
     () => createSleeveTexture(topStyle, topColor, topSecondary),
     [topStyle, topColor, topSecondary]
@@ -863,12 +906,12 @@ export const R6Character: React.FC<R6CharacterProps> = ({
 
         {/* 5. RIGHT LEG (-0.5 X) with Pants + Shoe + White Sole */}
         <group position={[-0.5, -1.0, 0]} rotation={[rHipX, 0, rHipZ]}>
-          <Leg {...legProps} />
+          <Leg {...legProps} pantsTexturePath={look.pantsTexture} legSide="right" />
         </group>
 
         {/* 6. LEFT LEG (+0.5 X) with Pants + Shoe + White Sole */}
         <group position={[0.5, -1.0, 0]} rotation={[lHipX, 0, lHipZ]}>
-          <Leg {...legProps} />
+          <Leg {...legProps} pantsTexturePath={look.pantsTexture} legSide="left" />
         </group>
       </group>
     </group>

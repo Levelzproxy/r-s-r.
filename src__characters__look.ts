@@ -87,6 +87,7 @@ export type ClothColorName = keyof typeof CLOTH_COLORS;
 
 /** Palette name or any hex (#RRGGBB). */
 import { MAIN_AVATAR_SKIN, RANDOM_AVATAR_SKINS } from './avatarColors';
+import { AVATAR_POOL_UIDS } from './avatarTextures';
 export type ColorInput = ClothColorName | HairColorName | SkinToneName | (string & {});
 
 // ---------------------------------------------------------------------------
@@ -186,6 +187,10 @@ export interface CharacterLook {
   blush?: boolean;
   /** Whole-body size multiplier (1 = normal, 0.6 = toddler/baby). Feet stay on the ground. */
   scale?: number;
+  /** Optional exact Roblox shirt template PNG path (under public/) to use for the torso. */
+  shirtTexture?: string;
+  /** Optional exact Roblox pants template PNG path (under public/) to use for the legs. */
+  pantsTexture?: string;
 }
 
 /** Partial look that optionally starts from a preset and overrides parts of it. */
@@ -203,6 +208,8 @@ export interface CharacterLookOverride {
   blush?: boolean;
   /** Whole-body size multiplier (1 = normal, 0.6 = toddler/baby). Feet stay on the ground. */
   scale?: number;
+  shirtTexture?: string;
+  pantsTexture?: string;
 }
 
 export type CharacterLookInput = PresetName | CharacterLookOverride;
@@ -445,6 +452,8 @@ export function buildLook(input: CharacterLookInput | undefined, fallbackPreset:
       freckles: input.freckles,
       blush: input.blush,
       scale: input.scale,
+      shirtTexture: input.shirtTexture,
+      pantsTexture: input.pantsTexture,
     }),
     hair: {
       ...base.hair,
@@ -480,6 +489,8 @@ export function lookForActor(actorId: string, cast?: Record<string, CharacterLoo
       bottom: { style: 'pants', color: 'white' },
       shoes: { style: 'formal', color: 'black', sole: 'black' },
       accessories: [{ type: 'crown', color: '#E5E7EB' }],
+      shirtTexture: 'avatars/hero/shirt.png',
+      pantsTexture: 'avatars/hero/pants.png',
     };
   } else if (entry) {
     const generic = entry.skin === undefined || entry.skin === 'light' || entry.skin === 'fair' || entry.skin === 'medium' || entry.skin === 'porcelain';
@@ -487,11 +498,17 @@ export function lookForActor(actorId: string, cast?: Record<string, CharacterLoo
       const pool = RANDOM_AVATAR_SKINS.length ? RANDOM_AVATAR_SKINS : [MAIN_AVATAR_SKIN];
       entry = { ...entry, skin: pool[hashStr(actorId) % pool.length] };
     }
+    // Use a real random user's downloaded shirt/pants textures when available.
+    if (entry.shirtTexture === undefined) {
+      const uid = AVATAR_POOL_UIDS[hashStr(actorId) % AVATAR_POOL_UIDS.length];
+      entry = { ...entry, shirtTexture: `avatars/${uid}/shirt.png`, pantsTexture: `avatars/${uid}/pants.png` };
+    }
   }
   if (entry) return buildLook(entry);
   if (actorId in CHARACTER_PRESETS) return CHARACTER_PRESETS[actorId as PresetName];
   const pool = RANDOM_AVATAR_SKINS.length ? RANDOM_AVATAR_SKINS : [MAIN_AVATAR_SKIN];
-  return buildLook({ extends: 'kid_boy', skin: pool[hashStr(actorId) % pool.length] });
+  const uid = AVATAR_POOL_UIDS[hashStr(actorId) % AVATAR_POOL_UIDS.length];
+  return buildLook({ extends: 'kid_boy', skin: pool[hashStr(actorId) % pool.length], shirtTexture: `avatars/${uid}/shirt.png`, pantsTexture: `avatars/${uid}/pants.png` });
 }
 
 function stripUndefined<T extends object>(o: T): Partial<T> {
