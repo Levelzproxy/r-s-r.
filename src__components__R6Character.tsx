@@ -16,6 +16,9 @@ import { createJeansTexture, createSleeveTexture, createTopTexture, shade, sleev
 import { FacialHairMesh, HeadAccessory } from '../characters/Accessories';
 import { getFaceImage } from '../characters/faceImages';
 import { getRegionTexture, getAvatarImage, SHIRT_REGIONS, PANTS_FRONT_REGION, PANTS_LEFT_FRONT_REGION } from '../characters/avatarTextures';
+import idleClipData from '../animations/idle.json';
+import walkClipData from '../animations/walk.json';
+import runClipData from '../animations/run.json';
 
 interface R6CharacterProps {
   /** Full look from the character constructor (see src/characters/look.ts). */
@@ -700,6 +703,42 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     rHipZ = sway * 0.25;
     lHipZ = sway * 0.25;
     neckRotY = -sway * 0.3;
+  }
+
+  // Real Roblox animation clips (parsed from official R15 animation assets).
+  // These replace the procedural sine-wave motion for idle / walk / run.
+  const clipForAnim =
+    anim === 'sprint' ? runClipData :
+    anim === 'walk' ? walkClipData :
+    anim === 'idle' ? idleClipData : null;
+  if (clipForAnim) {
+    const duration = clipForAnim.duration || 1;
+    const time = ((t % duration) + duration) % duration;
+    const kfs = clipForAnim.keyframes;
+    let i = 0;
+    while (i < kfs.length - 1 && kfs[i + 1].time <= time) i++;
+    const a = kfs[Math.min(i, kfs.length - 1)];
+    const b = kfs[Math.min(i + 1, kfs.length - 1)];
+    const span = b.time - a.time;
+    const alpha = span > 0 ? (time - a.time) / span : 0;
+    const lerp = (x: number, y: number) => x + (y - x) * alpha;
+    const getJoint = (name: string) => {
+      const ja = (a.joints && (a.joints as any)[name]) || [0, 0, 0];
+      const jb = (b.joints && (b.joints as any)[name]) || ja;
+      return [lerp(ja[0], jb[0]), lerp(ja[1], jb[1]), lerp(ja[2], jb[2])];
+    };
+    const torsoR = getJoint('torso');
+    torsoRotX = torsoR[0]; torsoRotY = torsoR[1]; torsoRotZ = torsoR[2];
+    const neckR = getJoint('neck');
+    neckRotX = neckR[0]; neckRotY = neckR[1]; neckRotZ = neckR[2];
+    const rs = getJoint('rshoulder');
+    rShoulderX = rs[0]; rShoulderZ = rs[2];
+    const ls = getJoint('lshoulder');
+    lShoulderX = ls[0]; lShoulderZ = ls[2];
+    const rh = getJoint('rhip');
+    rHipX = rh[0]; rHipZ = rh[2];
+    const lh = getJoint('lhip');
+    lHipX = lh[0]; lHipZ = lh[2];
   }
 
   // Talking gestures: hands lift and beat with the voice, head nods a little.
