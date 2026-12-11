@@ -43,7 +43,16 @@ export const ShortsHUD: React.FC<{ story: RobloxShortStory }> = ({ story }) => {
               textTransform: 'none',
             }}
           >
-            {currentCaption.text}
+            {currentCaption.text.split(/(\s+)/).map((chunk, i) => {
+              const word = chunk.trim();
+              const stressed = word.length > 1 && word === word.toUpperCase() && /[A-Z]/.test(word);
+              if (!word) return chunk;
+              return (
+                <span key={i} style={{ color: stressed ? '#FDE047' : '#FFFFFF' }}>
+                  {chunk}
+                </span>
+              );
+            })}
           </div>
         </div>
       )}

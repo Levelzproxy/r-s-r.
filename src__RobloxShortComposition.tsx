@@ -155,8 +155,8 @@ const CameraRig: React.FC<{ shots: CameraShot[]; frame: number; actors: CameraAc
       const [ax, ay, az] = a.position;
       if (ay < -10) continue;
       if (Math.hypot(ax - targetX, az - targetZ) > 22) continue;
-      const head = [ax, ay + 8.1 * a.scale, az];
-      const feet = [ax, ay, az];
+      const head = [ax, ay + 8.6 * a.scale, az];
+      const feet = [ax, ay - 0.15, az];
       for (const p of [head, feet]) {
         const px = p[0] - targetX;
         const py = p[1] - targetY;
