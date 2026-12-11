@@ -456,7 +456,9 @@ const ArmSleeve: React.FC<{
           {/* One clean sleeve box: two crossing boxes left a visible seam. */}
           <mesh position={[0, cy, 0]} castShadow receiveShadow>
             <boxGeometry args={[1.035, th, 1.035]} />
-            <meshStandardMaterial map={texture} roughness={0.48} />
+            {/* Slightly darker than the torso: on a white suit the sleeve must
+                read as its own volume, not as a shoulder pad. */}
+            <meshStandardMaterial map={texture} color={shade(color, 0.9)} roughness={0.48} />
           </mesh>
         </>
       )}
