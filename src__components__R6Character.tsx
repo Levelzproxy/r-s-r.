@@ -448,6 +448,11 @@ const ArmSleeve: React.FC<{
           <RoundedBox position={[0, cy, 0]} args={[1.03, hh, 1.03]} radius={0.07} smoothness={4} castShadow receiveShadow>
             <meshStandardMaterial color={color} roughness={0.48} />
           </RoundedBox>
+          {/* Dark armhole seam: without it a white sleeve melts into a white torso. */}
+          <mesh position={[0, 0.47, 0]} castShadow>
+            <boxGeometry args={[1.05, 0.07, 1.05]} />
+            <meshStandardMaterial color={shade(color, 0.66)} roughness={0.6} />
+          </mesh>
           {/* One clean sleeve box: two crossing boxes left a visible seam. */}
           <mesh position={[0, cy, 0]} castShadow receiveShadow>
             <boxGeometry args={[1.035, th, 1.035]} />
@@ -756,10 +761,10 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     torsoOffsetY = 3.0 + Math.abs(Math.cos(beat * 2)) * 0.2;
     torsoRotZ = -sway * 0.14;
     torsoRotY = Math.cos(beat) * 0.4;
-    rShoulderZ = -0.95 + Math.sin(beat * 2) * 0.55;
-    lShoulderZ = 0.95 + Math.cos(beat * 2) * 0.55;
-    rShoulderX = -2.2 + sway * 0.5;
-    lShoulderX = -2.2 - sway * 0.5;
+    rShoulderZ = -0.5 + Math.sin(beat * 2) * 0.22;
+    lShoulderZ = 0.5 + Math.cos(beat * 2) * 0.22;
+    rShoulderX = -1.75 + sway * 0.35;
+    lShoulderX = -1.75 - sway * 0.35;
     rHipZ = sway * 0.25;
     lHipZ = sway * 0.25;
     neckRotY = -sway * 0.3;
@@ -890,7 +895,7 @@ export const R6Character: React.FC<R6CharacterProps> = ({
             {/* Floating 3D Word Counter Hologram above Head */}
             {counterTexture && (
               <group
-                position={[0, 1.38 + Math.sin(t * 4) * 0.04, 0]}
+                position={[0, 1.62 + Math.sin(t * 4) * 0.04, 0]}
                 rotation={[0, -rotationY - torsoRotY - neckRotY, 0]}
                 scale={
                   prop === 'counter_2' || prop === 'counter_1'
@@ -901,7 +906,7 @@ export const R6Character: React.FC<R6CharacterProps> = ({
                 }
               >
                 <mesh>
-                  <planeGeometry args={[1.95, 0.84]} />
+                  <planeGeometry args={[1.7, 0.73]} />
                   <meshBasicMaterial map={counterTexture} transparent side={THREE.DoubleSide} />
                 </mesh>
               </group>
