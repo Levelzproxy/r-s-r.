@@ -632,7 +632,7 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     const phase = t * speed;
     const swing = Math.sin(phase);
     const bob = Math.abs(Math.cos(phase));
-    torsoOffsetY = 3.0 + bob * 0.12;
+    torsoOffsetY = 3.0 + bob * 0.22;
     torsoOffsetX = Math.sin(phase * 0.5) * 0.05;
     rShoulderX = swing * 0.85;
     lShoulderX = -swing * 0.85;
@@ -651,7 +651,7 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     const phase = t * speed;
     const swing = Math.sin(phase);
     const bob = Math.abs(Math.cos(phase));
-    torsoOffsetY = 3.0 + bob * 0.24;
+    torsoOffsetY = 3.0 + bob * 0.32;
     torsoRotX = 0.32;
     rShoulderX = swing * 1.6;
     lShoulderX = -swing * 1.6;
@@ -737,7 +737,9 @@ export const R6Character: React.FC<R6CharacterProps> = ({
       b = kfs[i + 1];
       span = b.time - a.time;
     }
-    const alpha = span > 0 ? (time - a.time) / span : 0;
+    const rawAlpha = span > 0 ? (time - a.time) / span : 0;
+    // Smoothstep easing for more natural motion.
+    const alpha = rawAlpha * rawAlpha * (3 - 2 * rawAlpha);
     const lerp = (x: number, y: number) => x + (y - x) * alpha;
     const getJoint = (name: string) => {
       const ja = (a.joints && (a.joints as any)[name]) || [0, 0, 0];
@@ -763,10 +765,13 @@ export const R6Character: React.FC<R6CharacterProps> = ({
   if (talking && anim === 'idle') {
     const beat = Math.sin(t * 6.2);
     const beat2 = Math.cos(t * 4.4);
-    // Only add small amounts since the talk clip already has gestures.
-    neckRotX += beat2 * 0.03;
-    neckRotY += beat * 0.04;
-    torsoRotZ += beat * 0.01;
+    // Expressive overlay on top of the talk clip.
+    neckRotX += beat2 * 0.10;
+    neckRotY += beat * 0.15;
+    neckRotZ += -beat * 0.06;
+    torsoRotZ += beat * 0.04;
+    rShoulderX += beat * 0.12;
+    lShoulderX += beat2 * 0.10;
   }
 
   return (
