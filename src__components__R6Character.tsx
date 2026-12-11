@@ -19,6 +19,9 @@ import { getRegionTexture, getAvatarImage, SHIRT_REGIONS, PANTS_FRONT_REGION, PA
 import idleClipData from '../animations/idle.json';
 import walkClipData from '../animations/walk.json';
 import runClipData from '../animations/run.json';
+import talkClipData from '../animations/talk.json';
+import scaredClipData from '../animations/scared.json';
+import surprisedClipData from '../animations/surprised.json';
 
 interface R6CharacterProps {
   /** Full look from the character constructor (see src/characters/look.ts). */
@@ -707,19 +710,33 @@ export const R6Character: React.FC<R6CharacterProps> = ({
 
   // Real Roblox animation clips (parsed from official R15 animation assets).
   // These replace the procedural sine-wave motion for idle / walk / run.
+  // Pick the animation clip. Talking characters use the talk clip; scared /
+  // surprised expressions use their matching clips; otherwise use the base clip.
   const clipForAnim =
     anim === 'sprint' ? runClipData :
     anim === 'walk' ? walkClipData :
+    anim === 'idle' && expression === 'panic' ? scaredClipData :
+    anim === 'idle' && expression === 'shocked' ? surprisedClipData :
+    anim === 'idle' && talking ? talkClipData :
     anim === 'idle' ? idleClipData : null;
   if (clipForAnim) {
     const duration = clipForAnim.duration || 1;
     const time = ((t % duration) + duration) % duration;
-    const kfs = clipForAnim.keyframes;
-    let i = 0;
+        const kfs = clipForAnim.keyframes;
+    // Wrap-around: lerp from last keyframe to first for smooth looping.
+     let i = 0;
     while (i < kfs.length - 1 && kfs[i + 1].time <= time) i++;
     const a = kfs[Math.min(i, kfs.length - 1)];
-    const b = kfs[Math.min(i + 1, kfs.length - 1)];
-    const span = b.time - a.time;
+    let b: any;
+    let span: number;
+    if (i >= kfs.length - 1) {
+      // Wrap to first keyframe
+      b = kfs[0];
+      span = (duration - a.time) + b.time;
+    } else {
+      b = kfs[i + 1];
+      span = b.time - a.time;
+    }
     const alpha = span > 0 ? (time - a.time) / span : 0;
     const lerp = (x: number, y: number) => x + (y - x) * alpha;
     const getJoint = (name: string) => {
@@ -741,18 +758,15 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     lHipX = lh[0]; lHipZ = lh[2];
   }
 
-  // Talking gestures: hands lift and beat with the voice, head nods a little.
+  // Talking gestures: subtle overlay on top of the talk clip for extra life.
   // They add to whatever the walk / idle animation is doing.
   if (talking && anim === 'idle') {
     const beat = Math.sin(t * 6.2);
     const beat2 = Math.cos(t * 4.4);
-    rShoulderX += -0.45 + beat * 0.22;
-    rShoulderZ += -0.12 - beat2 * 0.1;
-    lShoulderX += -0.18 + beat2 * 0.16;
-    lShoulderZ += 0.12 + beat * 0.08;
-    neckRotX += beat2 * 0.04;
-    neckRotY += beat * 0.06;
-    torsoRotZ += beat * 0.015;
+    // Only add small amounts since the talk clip already has gestures.
+    neckRotX += beat2 * 0.03;
+    neckRotY += beat * 0.04;
+    torsoRotZ += beat * 0.01;
   }
 
   return (
