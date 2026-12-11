@@ -231,8 +231,12 @@ export const School: React.FC<{ night?: boolean; t: number; name?: string }> = (
         <group position={[0, H + 0.4, 1.75]}>
           <Cyl r={[Math.PI / 2, 0, 0]} rt={1.5} h={0.2} c="#F8FAFC" />
           <Cyl r={[Math.PI / 2, 0, 0]} p={[0, 0, -0.05]} rt={1.7} h={0.2} c="#1E293B" />
-          <Box p={[0, 0, 0.14]} r={[0, 0, -clockAngle / 12]} s={[0.14, 1.0, 0.05]} c="#111827" />
-          <Box p={[0, 0, 0.16]} r={[0, 0, -clockAngle]} s={[0.1, 1.3, 0.05]} c="#111827" />
+          <group position={[0, 0, 0.14]} rotation={[0, 0, -clockAngle / 12]}>
+            <Box p={[0, 0.44, 0]} s={[0.14, 0.88, 0.05]} c="#111827" />
+          </group>
+          <group position={[0, 0, 0.16]} rotation={[0, 0, -clockAngle]}>
+            <Box p={[0, 0.6, 0]} s={[0.1, 1.2, 0.05]} c="#111827" />
+          </group>
         </group>
         <Panel p={[0, 9.9, 1.72]} w={10} h={1.45} map={sign} />
         {/* glass double doors */}

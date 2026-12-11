@@ -15,13 +15,7 @@ import {
 import { createJeansTexture, createSleeveTexture, createTopTexture, shade, sleeveColorFor } from '../characters/clothing';
 import { FacialHairMesh, HeadAccessory } from '../characters/Accessories';
 import { getFaceImage } from '../characters/faceImages';
-import { getRegionTexture, getAvatarImage, SHIRT_REGIONS, PANTS_FRONT_REGION, PANTS_LEFT_FRONT_REGION } from '../characters/avatarTextures';
-import idleClipData from '../animations/idle.json';
-import walkClipData from '../animations/walk.json';
-import runClipData from '../animations/run.json';
-import talkClipData from '../animations/talk.json';
-import scaredClipData from '../animations/scared.json';
-import surprisedClipData from '../animations/surprised.json';
+import { getRegionTexture, SHIRT_REGIONS, PANTS_FRONT_REGION, PANTS_LEFT_FRONT_REGION } from '../characters/avatarTextures';
 
 interface R6CharacterProps {
   /** Full look from the character constructor (see src/characters/look.ts). */
@@ -44,7 +38,7 @@ interface FaceExtras {
 }
 
 
-function createFaceTexture(skinColor: string, expression: ExpressionId, extras: FaceExtras = {}, realFaceImg: HTMLImageElement | null = null): THREE.CanvasTexture {
+function createFaceTexture(_skinColor: string, expression: ExpressionId, extras: FaceExtras = {}, visor = false): THREE.CanvasTexture {
   const w = 512;
   const h = 512;
   const canvas = document.createElement('canvas');
@@ -52,24 +46,58 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = skinColor;
-  ctx.fillRect(0, 0, w, h);
+  // Transparent background: this texture is drawn as a face decal on the head.
+  ctx.clearRect(0, 0, w, h);
 
-  // Prefer the user's real Roblox face texture when available.
-  if (realFaceImg) {
-    ctx.drawImage(realFaceImg, 0, 0, w, h);
+  const cx = w * 0.5;
+  const cy = h * 0.5;
+  const ink = '#151515';
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // The hero's own Roblox face: a dark visor with glowing cyan eyes.
+  if (visor) {
+    ctx.fillStyle = '#0B0E14';
+    ctx.beginPath();
+    ctx.roundRect(w * 0.14, cy - 104, w * 0.72, 136, 32);
+    ctx.fill();
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.fillStyle = '#22D3EE';
+    ctx.beginPath();
+    ctx.roundRect(w * 0.2, cy - 138, w * 0.23, 24, 11);
+    ctx.roundRect(w * 0.57, cy - 138, w * 0.23, 24, 11);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(w * 0.36, cy - 34, 52, 38, 0, 0, Math.PI * 2);
+    ctx.ellipse(w * 0.64, cy - 34, 52, 38, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#062A33';
+    ctx.beginPath();
+    ctx.ellipse(w * 0.36, cy - 34, 20, 26, 0, 0, Math.PI * 2);
+    ctx.ellipse(w * 0.64, cy - 34, 20, 26, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(w * 0.35, cy - 44, 7, 0, Math.PI * 2);
+    ctx.arc(w * 0.63, cy - 44, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.arc(cx, cy + 70, 48, 0.18 * Math.PI, 0.82 * Math.PI, false);
+    ctx.stroke();
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.needsUpdate = true;
     return tex;
   }
 
-  const cx = w * 0.5;
-  const cy = h * 0.52;
-
+  // Freckles and blush sit under the eyes.
   if (extras.stubble) {
     ctx.fillStyle = extras.stubble;
-    ctx.globalAlpha = 0.45;
+    ctx.globalAlpha = 0.4;
     let sd = 7;
     const rnd = () => {
       sd = (sd * 16807) % 2147483647;
@@ -78,172 +106,202 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
     for (let i = 0; i < 900; i++) {
       const a = rnd() * Math.PI;
       const r = Math.sqrt(rnd());
-      const x = cx + Math.cos(a) * r * 190;
-      const y = cy + 70 + Math.sin(a) * r * 150;
-      if (Math.abs(x - cx) < 70 && y < cy + 110) continue; // keep the mouth clear
+      const x = cx + Math.cos(a) * r * 200;
+      const y = cy + 62 + Math.sin(a) * r * 150;
+      if (Math.abs(x - cx) < 70 && y < cy + 108) continue;
       ctx.fillRect(x, y, 3, 3);
     }
     ctx.globalAlpha = 1;
   }
   if (extras.blush) {
     ctx.fillStyle = '#F472B6';
-    ctx.globalAlpha = 0.32;
+    ctx.globalAlpha = 0.28;
     ctx.beginPath();
-    ctx.ellipse(cx - 118, cy + 22, 34, 18, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 118, cy + 22, 34, 18, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 132, cy + 26, 44, 22, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 132, cy + 26, 44, 22, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
   }
   if (extras.freckles) {
     ctx.fillStyle = '#9A5B34';
-    ctx.globalAlpha = 0.7;
-    const dots = [[-128, 14], [-110, 26], [-96, 10], [-120, 36], [-90, 30], [128, 14], [110, 26], [96, 10], [120, 36], [90, 30]];
+    ctx.globalAlpha = 0.65;
+    const dots = [[-146, 8], [-124, 22], [-104, 6], [-136, 34], [-102, 32], [146, 8], [124, 22], [104, 6], [136, 34], [102, 32]];
     for (const [dx, dy] of dots) {
       ctx.beginPath();
-      ctx.arc(cx + dx, cy + dy, 4.5, 0, Math.PI * 2);
+      ctx.arc(cx + dx, cy + dy, 5, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
 
-  // Exact AltiWyre face decal (composited from AltiWyre's Face Pack).
-  const faceImg = getFaceImage(expression);
-  if (faceImg) {
-    ctx.drawImage(faceImg, 0, 0, w, h);
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.needsUpdate = true;
-    return tex;
-  }
+  // ---- eyes -------------------------------------------------------------
+  type EyeStyle = 'open' | 'wide' | 'narrow' | 'happy' | 'closed';
+  const eye = (ex: number, style: EyeStyle) => {
+    const ew = style === 'wide' ? 56 : style === 'narrow' ? 46 : 50;
+    const eh = style === 'wide' ? 64 : style === 'narrow' ? 42 : 56;
+    if (style === 'closed' || style === 'happy') {
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 13;
+      ctx.beginPath();
+      if (style === 'happy') ctx.arc(ex, cy - 22, 34, 1.12 * Math.PI, 1.88 * Math.PI, false);
+      else ctx.arc(ex, cy - 34, 30, 0.12 * Math.PI, 0.88 * Math.PI, false);
+      ctx.stroke();
+      return;
+    }
+    // white
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.ellipse(ex, cy - 36, ew, eh, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // pupil (always present)
+    ctx.fillStyle = ink;
+    const pr = style === 'wide' ? 15 : 20;
+    ctx.beginPath();
+    ctx.ellipse(ex, cy - 30, pr, pr * 1.15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // highlight
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(ex - 8, cy - 44, 7, 0, Math.PI * 2);
+    ctx.fill();
+    // upper lid line
+    if (style === 'narrow') {
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(ex - ew + 4, cy - 54);
+      ctx.lineTo(ex + ew - 4, cy - 54);
+      ctx.stroke();
+    }
+  };
 
-  ctx.fillStyle = '#141414';
-  ctx.strokeStyle = '#141414';
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
+  const brow = (ex: number, inner: number, outer: number) => {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 16;
+    ctx.beginPath();
+    const s = ex < cx ? 1 : -1;
+    ctx.moveTo(ex - s * 34, cy - 114 + outer);
+    ctx.lineTo(ex + s * 30, cy - 118 + inner);
+    ctx.stroke();
+  };
 
-  // Classic simple Roblox face
-  // Eye whites (AltiWyre style: very big white eyes with highlight)
-  if (expression !== 'sleeping') {
-    ctx.fillStyle = '#FFFFFF';
+  // ---- mouth ------------------------------------------------------------
+  const smile = (r = 82, lw = 20) => {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = lw;
     ctx.beginPath();
-    ctx.ellipse(cx - 70, cy - 34, 36, 44, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 70, cy - 34, 36, 44, 0, 0, Math.PI * 2);
+    ctx.arc(cx, cy + 18, r, 0.2 * Math.PI, 0.8 * Math.PI, false);
+    ctx.stroke();
+  };
+  const frown = (r = 74, lw = 20) => {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.arc(cx, cy + 132, r, 1.2 * Math.PI, 1.8 * Math.PI, false);
+    ctx.stroke();
+  };
+  const flatMouth = (lw = 18) => {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(cx - 60, cy + 74);
+    ctx.lineTo(cx + 60, cy + 74);
+    ctx.stroke();
+  };
+  const openMouth = (rx = 62, ry = 58, teeth = true) => {
+    ctx.fillStyle = '#7F1D1D';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 80, rx, ry, 0, 0, Math.PI * 2);
     ctx.fill();
-  }
-  ctx.fillStyle = '#141414';
-  ctx.beginPath();
-  if (expression === 'sleeping') {
-    ctx.arc(cx - 72, cy - 22, 28, 0.1 * Math.PI, 0.9 * Math.PI, false);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 8;
     ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(cx + 72, cy - 22, 28, 0.1 * Math.PI, 0.9 * Math.PI, false);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(cx - 24, cy + 50);
-    ctx.lineTo(cx + 24, cy + 50);
-    ctx.stroke();
-  } else if (expression === 'shocked' || expression === 'panic') {
-    ctx.ellipse(cx - 70, cy - 34, 30, 40, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.ellipse(cx + 70, cy - 34, 30, 40, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(cx - 70, cy - 40, 8, 0, Math.PI * 2);
-    ctx.arc(cx + 70, cy - 40, 8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#141414';
-    ctx.beginPath();
-    ctx.ellipse(cx - 70, cy - 30, 12, 18, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 70, cy - 30, 12, 18, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 22;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy + 40, 30, 20, 0, 0, Math.PI * 2);
-    ctx.stroke();
-  } else if (expression === 'angry') {
-    ctx.lineWidth = 24;
-    ctx.beginPath();
-    ctx.moveTo(cx - 100, cy - 80);
-    ctx.lineTo(cx - 35, cy - 55);
-    ctx.moveTo(cx + 100, cy - 80);
-    ctx.lineTo(cx + 35, cy - 55);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(cx - 68, cy - 26, 22, 28, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 68, cy - 26, 22, 28, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 24;
-    ctx.beginPath();
-    ctx.arc(cx, cy + 80, 48, 1.2 * Math.PI, 1.8 * Math.PI, false);
-    ctx.stroke();
-  } else if (expression === 'laugh') {
-    ctx.lineWidth = 22;
-    ctx.beginPath();
-    ctx.arc(cx - 66, cy - 24, 26, 1.1 * Math.PI, 1.9 * Math.PI, false);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(cx + 66, cy - 24, 26, 1.1 * Math.PI, 1.9 * Math.PI, false);
-    ctx.stroke();
-    ctx.fillStyle = '#991B1B';
-    ctx.beginPath();
-    ctx.arc(cx, cy + 20, 60, 0, Math.PI, false);
-    ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(cx - 50, cy + 20, 100, 18);
-  } else if (expression === 'deadpan') {
-    ctx.lineWidth = 22;
-    ctx.beginPath();
-    ctx.moveTo(cx - 95, cy - 40);
-    ctx.lineTo(cx - 35, cy - 40);
-    ctx.moveTo(cx + 35, cy - 40);
-    ctx.lineTo(cx + 95, cy - 40);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(cx - 66, cy - 22, 18, 20, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 66, cy - 22, 18, 20, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(cx - 48, cy + 48);
-    ctx.lineTo(cx + 48, cy + 48);
-    ctx.stroke();
-  } else {
-    // Classic Roblox smile
-    ctx.lineWidth = 22;
-    ctx.beginPath();
-    ctx.arc(cx - 66, cy - 58, 30, 1.2 * Math.PI, 1.8 * Math.PI, false);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(cx + 66, cy - 58, 30, 1.2 * Math.PI, 1.8 * Math.PI, false);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(cx - 70, cy - 34, 28, 36, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 70, cy - 34, 28, 36, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 24;
-    ctx.beginPath();
-    ctx.arc(cx, cy - 4, 72, 0.22 * Math.PI, 0.78 * Math.PI, false);
-    ctx.stroke();
-  }
-  if (expression !== 'sleeping') {
-    ctx.fillStyle = '#FFFFFF';
-    ctx.globalAlpha = 0.85;
-    ctx.beginPath();
-    ctx.arc(cx - 62, cy - 42, 7, 0, Math.PI * 2);
-    ctx.arc(cx + 62, cy - 42, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  }
+    if (teeth) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 52, rx * 0.82, 22, 0, 0, Math.PI);
+      ctx.fill();
+    }
+  };
 
-  // Eye highlights (Gneef style)
-  if (expression !== 'sleeping') {
-    ctx.fillStyle = '#FFFFFF';
-    ctx.globalAlpha = 0.9;
-    ctx.beginPath();
-    ctx.arc(cx - 62, cy - 42, 7, 0, Math.PI * 2);
-    ctx.arc(cx + 62, cy - 42, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
+  switch (expression) {
+    case 'shocked':
+      eye(cx - 92, 'wide');
+      eye(cx + 92, 'wide');
+      brow(cx - 92, -16, -22);
+      brow(cx + 92, -16, -22);
+      openMouth(52, 46, false);
+      break;
+    case 'panic':
+      eye(cx - 92, 'wide');
+      eye(cx + 92, 'wide');
+      brow(cx - 92, 18, -10);
+      brow(cx + 92, 18, -10);
+      openMouth(56, 52, false);
+      // sweat drop
+      ctx.fillStyle = '#38BDF8';
+      ctx.beginPath();
+      ctx.moveTo(cx + 178, cy - 74);
+      ctx.quadraticCurveTo(cx + 206, cy - 20, cx + 178, cy + 4);
+      ctx.quadraticCurveTo(cx + 150, cy - 20, cx + 178, cy - 74);
+      ctx.fill();
+      break;
+    case 'angry':
+      eye(cx - 92, 'narrow');
+      eye(cx + 92, 'narrow');
+      brow(cx - 92, 24, -2);
+      brow(cx + 92, 24, -2);
+      frown();
+      break;
+    case 'laugh':
+      eye(cx - 92, 'happy');
+      eye(cx + 92, 'happy');
+      brow(cx - 92, -12, -14);
+      brow(cx + 92, -12, -14);
+      openMouth(66, 60, true);
+      break;
+    case 'deadpan':
+      eye(cx - 92, 'narrow');
+      eye(cx + 92, 'narrow');
+      brow(cx - 92, 0, 0);
+      brow(cx + 92, 0, 0);
+      flatMouth();
+      break;
+    case 'sleeping':
+      eye(cx - 92, 'closed');
+      eye(cx + 92, 'closed');
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 70, 26, 0.15 * Math.PI, 0.85 * Math.PI, false);
+      ctx.stroke();
+      break;
+    case 'cool':
+      // black shades with a cyan glint, plus a smirk
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.roundRect(cx - 160, cy - 66, 320, 58, 18);
+      ctx.fill();
+      ctx.fillStyle = '#22D3EE';
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      ctx.roundRect(cx - 142, cy - 58, 70, 12, 6);
+      ctx.roundRect(cx + 40, cy - 58, 70, 12, 6);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.arc(cx + 10, cy + 62, 58, 0.05 * Math.PI, 0.45 * Math.PI, false);
+      ctx.stroke();
+      break;
+    default:
+      eye(cx - 92, 'open');
+      eye(cx + 92, 'open');
+      brow(cx - 92, -6, -6);
+      brow(cx + 92, -6, -6);
+      smile();
+      break;
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -390,12 +448,9 @@ const ArmSleeve: React.FC<{
           <RoundedBox position={[0, cy, 0]} args={[1.03, hh, 1.03]} radius={0.07} smoothness={4} castShadow receiveShadow>
             <meshStandardMaterial color={color} roughness={0.48} />
           </RoundedBox>
+          {/* One clean sleeve box: two crossing boxes left a visible seam. */}
           <mesh position={[0, cy, 0]} castShadow receiveShadow>
-            <boxGeometry args={[1.04, th, 0.94]} />
-            <meshStandardMaterial map={texture} roughness={0.48} />
-          </mesh>
-          <mesh position={[0, cy, 0]} castShadow receiveShadow>
-            <boxGeometry args={[0.94, th, 1.04]} />
+            <boxGeometry args={[1.035, th, 1.035]} />
             <meshStandardMaterial map={texture} roughness={0.48} />
           </mesh>
         </>
@@ -524,15 +579,15 @@ export const R6Character: React.FC<R6CharacterProps> = ({
   const facialHairColor = resolveColor(look.facialHairColor, hair.color);
 
   const headGeo = useMemo(() => buildBeveledHeadGeometry(), []);
-  const realFaceImg = look?.faceTexture ? getAvatarImage(look.faceTexture) : null;
+  const heroVisor = Boolean(look.faceTexture && look.faceTexture.includes('/hero/'));
   const faceTexture = useMemo(
     () =>
       createFaceTexture(skin, expression, {
         freckles: look.freckles,
         blush: look.blush,
         stubble: facialHair === 'stubble' || facialHair === 'beard' ? facialHairColor : undefined,
-      }, realFaceImg),
-    [skin, expression, look.freckles, look.blush, facialHair, facialHairColor, realFaceImg]
+      }, heroVisor),
+    [skin, expression, look.freckles, look.blush, facialHair, facialHairColor, heroVisor]
   );
   // Exact Roblox shirt template regions, when a downloaded texture is available.
   const shirtFrontTex = getRegionTexture(look.shirtTexture, SHIRT_REGIONS.front);
@@ -608,19 +663,21 @@ export const R6Character: React.FC<R6CharacterProps> = ({
   let lHipZ = 0;
 
   if (anim === 'idle') {
-    const breath = Math.sin(t * 1.6);
-    const sway = Math.sin(t * 0.9);
-    torsoOffsetY = 3.0 + breath * 0.12;
-    torsoOffsetX = sway * 0.06;
-    rShoulderZ = -0.16 - breath * 0.08;
-    lShoulderZ = 0.16 + breath * 0.08;
-    rShoulderX = Math.sin(t * 1.3) * 0.12;
-    lShoulderX = -Math.sin(t * 1.3) * 0.12;
-    neckRotY = sway * 0.22;
-    neckRotX = Math.sin(t * 0.8) * 0.1;
-    torsoRotY = sway * 0.08;
-    torsoRotX = breath * 0.03;
-    torsoRotZ = sway * 0.02;
+    // Calm A-pose: arms rest close to the body with a light breathing sway.
+    // (Roblox clip data used the wrong axes here and splayed the arms out.)
+    const breath = Math.sin(t * 1.5);
+    const sway = Math.sin(t * 0.7);
+    torsoOffsetY = 3.0 + breath * 0.035;
+    torsoOffsetX = sway * 0.025;
+    rShoulderZ = -0.11 - breath * 0.015;
+    lShoulderZ = 0.11 + breath * 0.015;
+    rShoulderX = 0.02 + Math.sin(t * 1.1) * 0.045;
+    lShoulderX = 0.02 - Math.sin(t * 1.1) * 0.045;
+    neckRotY = sway * 0.12;
+    neckRotX = Math.sin(t * 0.6) * 0.045;
+    torsoRotY = sway * 0.03;
+    torsoRotX = breath * 0.015;
+    torsoRotZ = sway * 0.012;
   } else if (anim === 'sleep') {
     const snore = Math.sin(t * 3.0);
     torsoOffsetY = 3.0 + snore * 0.04;
@@ -628,39 +685,39 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     lShoulderZ = 0.15;
     neckRotX = 0.1 + snore * 0.08;
   } else if (anim === 'walk') {
-    const speed = 7.6;
+    const speed = 6.6;
     const phase = t * speed;
     const swing = Math.sin(phase);
     const bob = Math.abs(Math.cos(phase));
-    torsoOffsetY = 3.0 + bob * 0.22;
-    torsoOffsetX = Math.sin(phase * 0.5) * 0.05;
-    rShoulderX = swing * 0.85;
-    lShoulderX = -swing * 0.85;
-    rShoulderZ = -0.1 - swing * 0.05;
-    lShoulderZ = 0.1 + swing * 0.05;
-    rHipX = -swing * 0.75;
-    lHipX = swing * 0.75;
-    rHipZ = swing * 0.06;
-    lHipZ = -swing * 0.06;
-    torsoRotY = swing * 0.12;
-    torsoRotX = 0.06 + bob * 0.04;
-    neckRotX = -0.08 + bob * 0.05;
-    neckRotY = -swing * 0.08;
+    torsoOffsetY = 3.0 + bob * 0.14;
+    torsoOffsetX = Math.sin(phase * 0.5) * 0.03;
+    rShoulderX = swing * 0.5;
+    lShoulderX = -swing * 0.5;
+    rShoulderZ = -0.09;
+    lShoulderZ = 0.09;
+    rHipX = -swing * 0.62;
+    lHipX = swing * 0.62;
+    rHipZ = swing * 0.04;
+    lHipZ = -swing * 0.04;
+    torsoRotY = swing * 0.06;
+    torsoRotX = 0.03 + bob * 0.02;
+    neckRotX = -0.03 + bob * 0.02;
+    neckRotY = -swing * 0.04;
   } else if (anim === 'sprint') {
-    const speed = 13.0;
+    const speed = 11.0;
     const phase = t * speed;
     const swing = Math.sin(phase);
     const bob = Math.abs(Math.cos(phase));
-    torsoOffsetY = 3.0 + bob * 0.32;
-    torsoRotX = 0.32;
-    rShoulderX = swing * 1.6;
-    lShoulderX = -swing * 1.6;
-    rShoulderZ = -0.18;
-    lShoulderZ = 0.18;
-    rHipX = -swing * 1.45;
-    lHipX = swing * 1.45;
-    neckRotX = -0.22;
-    neckRotY = swing * 0.12;
+    torsoOffsetY = 3.0 + bob * 0.2;
+    torsoRotX = 0.24;
+    rShoulderX = swing * 1.05;
+    lShoulderX = -swing * 1.05;
+    rShoulderZ = -0.12;
+    lShoulderZ = 0.12;
+    rHipX = -swing * 1.05;
+    lHipX = swing * 1.05;
+    neckRotX = -0.16;
+    neckRotY = swing * 0.06;
   } else if (anim === 'jump') {
     rShoulderX = -2.85;
     lShoulderX = -2.85;
@@ -708,70 +765,17 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     neckRotY = -sway * 0.3;
   }
 
-  // Real Roblox animation clips (parsed from official R15 animation assets).
-  // These replace the procedural sine-wave motion for idle / walk / run.
-  // Pick the animation clip. Talking characters use the talk clip; scared /
-  // surprised expressions use their matching clips; otherwise use the base clip.
-  const clipForAnim =
-    anim === 'sprint' ? runClipData :
-    anim === 'walk' ? walkClipData :
-    anim === 'idle' && expression === 'panic' ? scaredClipData :
-    anim === 'idle' && expression === 'shocked' ? surprisedClipData :
-    anim === 'idle' && talking ? talkClipData :
-    anim === 'idle' ? idleClipData : null;
-  if (clipForAnim) {
-    const duration = clipForAnim.duration || 1;
-    const time = ((t % duration) + duration) % duration;
-        const kfs = clipForAnim.keyframes;
-    // Wrap-around: lerp from last keyframe to first for smooth looping.
-     let i = 0;
-    while (i < kfs.length - 1 && kfs[i + 1].time <= time) i++;
-    const a = kfs[Math.min(i, kfs.length - 1)];
-    let b: any;
-    let span: number;
-    if (i >= kfs.length - 1) {
-      // Wrap to first keyframe
-      b = kfs[0];
-      span = (duration - a.time) + b.time;
-    } else {
-      b = kfs[i + 1];
-      span = b.time - a.time;
-    }
-    const rawAlpha = span > 0 ? (time - a.time) / span : 0;
-    // Smoothstep easing for more natural motion.
-    const alpha = rawAlpha * rawAlpha * (3 - 2 * rawAlpha);
-    const lerp = (x: number, y: number) => x + (y - x) * alpha;
-    const getJoint = (name: string) => {
-      const ja = (a.joints && (a.joints as any)[name]) || [0, 0, 0];
-      const jb = (b.joints && (b.joints as any)[name]) || ja;
-      return [lerp(ja[0], jb[0]), lerp(ja[1], jb[1]), lerp(ja[2], jb[2])];
-    };
-    const torsoR = getJoint('torso');
-    torsoRotX = torsoR[0]; torsoRotY = torsoR[1]; torsoRotZ = torsoR[2];
-    const neckR = getJoint('neck');
-    neckRotX = neckR[0]; neckRotY = neckR[1]; neckRotZ = neckR[2];
-    const rs = getJoint('rshoulder');
-    rShoulderX = rs[0]; rShoulderZ = rs[2];
-    const ls = getJoint('lshoulder');
-    lShoulderX = ls[0]; lShoulderZ = ls[2];
-    const rh = getJoint('rhip');
-    rHipX = rh[0]; rHipZ = rh[2];
-    const lh = getJoint('lhip');
-    lHipX = lh[0]; lHipZ = lh[2];
-  }
-
-  // Talking gestures: subtle overlay on top of the talk clip for extra life.
-  // They add to whatever the walk / idle animation is doing.
+  // Talking gesture: one slow arm lift plus a head nod. It is an overlay, so
+  // it never restarts and never snaps when a caption changes.
   if (talking && anim === 'idle') {
-    const beat = Math.sin(t * 6.2);
-    const beat2 = Math.cos(t * 4.4);
-    // Expressive overlay on top of the talk clip.
-    neckRotX += beat2 * 0.10;
-    neckRotY += beat * 0.15;
-    neckRotZ += -beat * 0.06;
-    torsoRotZ += beat * 0.04;
-    rShoulderX += beat * 0.12;
-    lShoulderX += beat2 * 0.10;
+    const slow = Math.sin(t * 1.25);
+    const lift = 0.5 + 0.5 * slow;
+    rShoulderX -= 0.10 + lift * 0.16;
+    rShoulderZ -= 0.02;
+    lShoulderX -= 0.03 + lift * 0.04;
+    neckRotX += Math.sin(t * 1.7) * 0.035;
+    neckRotY += Math.sin(t * 0.9) * 0.06;
+    torsoRotZ += Math.sin(t * 0.9) * 0.015;
   }
 
   return (
@@ -832,10 +836,18 @@ export const R6Character: React.FC<R6CharacterProps> = ({
             <mesh geometry={headGeo} castShadow receiveShadow>
               <meshStandardMaterial color={skin} roughness={0.38} />
             </mesh>
-            {/* Front Face Decal Wrap (+Z) */}
-            <mesh>
-              <cylinderGeometry args={[0.626, 0.626, 0.94, 28, 1, true, -Math.PI / 3, (2 * Math.PI) / 3]} />
-              <meshStandardMaterial map={faceTexture} roughness={0.38} />
+            {/* Flat face decal on the head front (+Z). Roblox faces are flat
+                images; wrapping them on the cylinder stretched the eyes. */}
+            <mesh position={[0, -0.01, 0.615]} renderOrder={2}>
+              <planeGeometry args={[1.0, 0.9]} />
+              <meshStandardMaterial
+                map={faceTexture}
+                transparent
+                depthWrite={false}
+                roughness={0.42}
+                polygonOffset
+                polygonOffsetFactor={-2}
+              />
             </mesh>
 
             <FacialHairMesh type={facialHair} color={facialHairColor} />

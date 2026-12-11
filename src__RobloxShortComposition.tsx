@@ -90,8 +90,14 @@ function evaluateCharacterKeyframes(keyframes: CharacterKeyframe[], frame: numbe
   return { ...last, anim: fixAnim(last.anim, false) };
 }
 
-const CameraRig: React.FC<{ shots: CameraShot[]; frame: number }> = ({ shots, frame }) => {
+interface CameraActor {
+  position: [number, number, number];
+  scale: number;
+}
+
+const CameraRig: React.FC<{ shots: CameraShot[]; frame: number; actors: CameraActor[] }> = ({ shots, frame, actors }) => {
   const { camera } = useThree();
+  const t = frame / 30;
 
   const activeShot =
     shots.find((s) => frame >= s.startFrame && frame <= s.endFrame) ||
@@ -104,17 +110,70 @@ const CameraRig: React.FC<{ shots: CameraShot[]; frame: number }> = ({ shots, fr
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
   );
 
-  const shakeAmp = activeShot.shake ?? 0;
-  const shakeX = shakeAmp ? Math.sin(frame * 1.9) * shakeAmp : 0;
-  const shakeY = shakeAmp ? Math.cos(frame * 2.3) * shakeAmp : 0;
+  // Keep a tiny hand-held drift, but never let it jitter: 0.05 stud shake at
+  // 30 fps reads as a glitch, not as camera work.
+  const shakeAmp = Math.min(activeShot.shake ?? 0, 0.012);
+  const shakeX = shakeAmp ? Math.sin(t * 1.1) * shakeAmp : 0;
+  const shakeY = shakeAmp ? Math.cos(t * 1.4) * shakeAmp : 0;
 
-  const camX = THREE.MathUtils.lerp(activeShot.fromPos[0], activeShot.toPos[0], progress) + shakeX;
-  const camY = THREE.MathUtils.lerp(activeShot.fromPos[1], activeShot.toPos[1], progress) + shakeY;
-  const camZ = THREE.MathUtils.lerp(activeShot.fromPos[2], activeShot.toPos[2], progress);
+  let camX = THREE.MathUtils.lerp(activeShot.fromPos[0], activeShot.toPos[0], progress) + shakeX;
+  let camY = THREE.MathUtils.lerp(activeShot.fromPos[1], activeShot.toPos[1], progress) + shakeY;
+  let camZ = THREE.MathUtils.lerp(activeShot.fromPos[2], activeShot.toPos[2], progress);
 
   const targetX = THREE.MathUtils.lerp(activeShot.fromTarget[0], activeShot.toTarget[0], progress);
   const targetY = THREE.MathUtils.lerp(activeShot.fromTarget[1], activeShot.toTarget[1], progress);
   const targetZ = THREE.MathUtils.lerp(activeShot.fromTarget[2], activeShot.toTarget[2], progress);
+
+  // Auto framing: keep every actor near the shot inside the frame. A shot
+  // that is authored for one actor must not cut the head of the actor who
+  // stands closer to the camera. Pull the camera back along its own view
+  // line until head and feet fit.
+  const fov = activeShot.fov ?? 46;
+  let dx = camX - targetX;
+  let dy = camY - targetY;
+  let dz = camZ - targetZ;
+  const dist0 = Math.hypot(dx, dy, dz);
+  if (dist0 > 0.01) {
+    const fx = -dx / dist0;
+    const fy = -dy / dist0;
+    const fz = -dz / dist0;
+    // right = forward x up (0,1,0)
+    let rx = -fz;
+    let rz = fx;
+    const rl = Math.hypot(rx, rz) || 1;
+    rx /= rl;
+    rz /= rl;
+    const ux = -rz * fy;
+    const uy = rz * fx - rx * fz;
+    const uz = rx * fy;
+    const vFov = (fov * Math.PI) / 180;
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * (9 / 16));
+    const tanV = Math.tan(vFov / 2);
+    const tanH = Math.tan(hFov / 2);
+    let back = 0;
+    for (const a of actors) {
+      const [ax, ay, az] = a.position;
+      if (ay < -10) continue;
+      if (Math.hypot(ax - targetX, az - targetZ) > 22) continue;
+      const head = [ax, ay + 6.1 * a.scale, az];
+      const feet = [ax, ay, az];
+      for (const p of [head, feet]) {
+        const px = p[0] - targetX;
+        const py = p[1] - targetY;
+        const pz = p[2] - targetZ;
+        const lateral = Math.abs(px * rx + pz * rz);
+        const vert = Math.abs(px * ux + py * uy + pz * uz);
+        const depth = px * fx + py * fy + pz * fz;
+        back = Math.max(back, lateral / tanH - (dist0 - depth), vert / tanV - (dist0 - depth));
+      }
+    }
+    back = Math.min(back, 7);
+    if (back > 0.02) {
+      camX = targetX + dx * ((dist0 + back) / dist0);
+      camY = targetY + dy * ((dist0 + back) / dist0);
+      camZ = targetZ + dz * ((dist0 + back) / dist0);
+    }
+  }
 
   camera.position.set(camX, camY, camZ);
   if ('fov' in camera && activeShot.fov) {
@@ -122,14 +181,6 @@ const CameraRig: React.FC<{ shots: CameraShot[]; frame: number }> = ({ shots, fr
     camera.updateProjectionMatrix();
   }
   camera.lookAt(targetX, targetY, targetZ);
-
-  // Dutch roll: ~37% of shots roll 2-5 deg at ~3.3 deg/s (measured from Gneef shorts)
-  const rollHash = ((activeShot.startFrame * 2654435761) >>> 0) / 4294967296;
-  if (rollHash < 0.37) {
-    const rollDeg = (2 + rollHash * 8) * (rollHash < 0.5 ? 1 : -1);
-    const rollRad = (rollDeg * Math.PI / 180) * progress;
-    camera.rotation.z += rollRad;
-  }
 
   return null;
 };
@@ -166,6 +217,19 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory; shadow
   const skyColor = currentScene.skyColor || (currentScene.isNight ? '#090D16' : exterior ? '#38BDF8' : '#1E293B');
   const fogRange: [number, number] = overview ? [140, 360] : exterior ? [55, 190] : [26, 68];
 
+  // Evaluate every actor once per frame. The camera uses the same data as the
+  // renderer so it can keep heads and feet inside the frame.
+  const actorStates = (Object.entries(currentScene.characters) as [CharacterId, CharacterKeyframe[]][])
+    .map(([charId, keyframes]) => {
+      if (!keyframes || keyframes.length === 0) return null;
+      return {
+        charId,
+        state: evaluateCharacterKeyframes(keyframes, frame),
+        look: lookForActor(charId, story.cast),
+      };
+    })
+    .filter((v): v is { charId: CharacterId; state: CharacterKeyframe; look: ReturnType<typeof lookForActor> } => v !== null);
+
   return (
     <AbsoluteFill style={{ backgroundColor: skyColor }}>
       <ThreeCanvas
@@ -178,7 +242,11 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory; shadow
         <fog attach="fog" args={[skyColor, fogRange[0], fogRange[1]]} />
 
         {/* Dynamic Camera Rig */}
-        <CameraRig shots={currentScene.cameraShots} frame={frame} />
+        <CameraRig
+          shots={currentScene.cameraShots}
+          frame={frame}
+          actors={actorStates.map((a) => ({ position: a.state.position, scale: a.look.scale ?? 1 }))}
+        />
 
         {/* Roblox Studio Style Lighting */}
         <ambientLight
@@ -212,27 +280,20 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory; shadow
         />
 
         {/* Active R6 Characters in Scene */}
-        {(Object.entries(currentScene.characters) as [CharacterId, CharacterKeyframe[]][]).map(
-          ([charId, keyframes]) => {
-            if (!keyframes || keyframes.length === 0) return null;
-            const state = evaluateCharacterKeyframes(keyframes, frame);
-            const look = lookForActor(charId, story.cast);
-            return (
-              <R6Character
-                key={charId}
-                look={look}
-                position={state.position}
-                rotationY={state.rotationY}
-                rotationX={state.rotationX}
-                rotationZ={state.rotationZ}
-                anim={state.anim}
-                expression={expressionForEmotion(emotion, state.expression)}
-                talking={talking}
-                prop={state.prop}
-              />
-            );
-          }
-        )}
+        {actorStates.map(({ charId, state, look }) => (
+          <R6Character
+            key={charId}
+            look={look}
+            position={state.position}
+            rotationY={state.rotationY}
+            rotationX={state.rotationX}
+            rotationZ={state.rotationZ}
+            anim={state.anim}
+            expression={expressionForEmotion(emotion, state.expression)}
+            talking={talking && charId === 'hero'}
+            prop={state.prop}
+          />
+        ))}
       </ThreeCanvas>
 
       {/* 2D Shorts Captions, Leaderboard & Chat Bubbles */}

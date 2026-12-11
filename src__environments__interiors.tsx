@@ -146,8 +146,13 @@ const WallClock: React.FC<{ p: V3; t: number }> = ({ p, t }) => (
   <group position={p}>
     <Cyl r={[Math.PI / 2, 0, 0]} rt={0.9} h={0.15} c="#1F2937" />
     <Cyl r={[Math.PI / 2, 0, 0]} p={[0, 0, 0.06]} rt={0.78} h={0.06} c="#F8FAFC" />
-    <Box p={[0, 0, 0.12]} r={[0, 0, -t * 0.05]} s={[0.08, 0.6, 0.03]} c="#111827" />
-    <Box p={[0, 0, 0.13]} r={[0, 0, -t * 0.6]} s={[0.06, 0.8, 0.03]} c="#DC2626" />
+    {/* hands hang from the centre so they rotate around the pin, not across it */}
+    <group position={[0, 0, 0.12]} rotation={[0, 0, -t * 0.008]}> 
+      <Box p={[0, 0.26, 0]} s={[0.08, 0.52, 0.03]} c="#111827" />
+    </group>
+    <group position={[0, 0, 0.13]} rotation={[0, 0, -t * 0.1]}>
+      <Box p={[0, 0.36, 0]} s={[0.06, 0.72, 0.03]} c="#DC2626" />
+    </group>
   </group>
 );
 

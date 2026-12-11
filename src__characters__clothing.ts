@@ -473,12 +473,29 @@ export function createSleeveTexture(style: TopStyle, primary: string, secondary:
       drawHem(ctx, base, 0.14);
       break;
     case 'uniform':
-    case 'suit':
-      // white shirt cuff peeking out
+    case 'suit': {
+      // Soft vertical shading so a white sleeve still reads as a tube.
+      const grad = ctx.createLinearGradient(0, 0, 0, SIZE);
+      grad.addColorStop(0, shade(base, 1.04));
+      grad.addColorStop(0.55, base);
+      grad.addColorStop(1, shade(base, 0.9));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, SIZE, SIZE);
+      // shoulder seam
+      ctx.strokeStyle = shade(base, 0.78);
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, SIZE * 0.12);
+      ctx.quadraticCurveTo(SIZE * 0.5, SIZE * 0.2, SIZE, SIZE * 0.12);
+      ctx.stroke();
+      // cuff
       ctx.fillStyle = '#F8FAFC';
-      ctx.fillRect(0, SIZE * 0.9, SIZE, SIZE * 0.1);
-      drawButtons(ctx, SIZE * 0.5, [SIZE * 0.82], shade(base, 0.45), 6);
+      ctx.fillRect(0, SIZE * 0.86, SIZE, SIZE * 0.05);
+      ctx.fillStyle = shade(base, 0.82);
+      ctx.fillRect(0, SIZE * 0.91, SIZE, SIZE * 0.09);
+      drawButtons(ctx, SIZE * 0.5, [SIZE * 0.83], shade(base, 0.62), 5);
       break;
+    }
     case 'pullover':
       drawHem(ctx, base, 0.14);
       break;

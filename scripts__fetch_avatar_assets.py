@@ -12,6 +12,7 @@ clothing in that case.
 """
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import re
@@ -42,13 +43,20 @@ def api_download(asset_id: int) -> bytes | None:
             return None
         req2 = urllib.request.Request(loc, headers={"User-Agent": UA, "Accept-Encoding": "gzip"})
         with urllib.request.urlopen(req2, timeout=60) as r:
-            return r.read()
+            raw = r.read()
+        # The CDN sends gzip even for PNG bytes. Decompress it, or a gzip
+        # wrapper gets saved as a .png and the renderer cannot read it.
+        if raw[:2] == b"\x1f\x8b":
+            raw = gzip.decompress(raw)
+        return raw
     except Exception as e:
         print(f"  download failed for {asset_id}: {e}")
         return None
 
 
 def template_id_from_xml(data: bytes) -> int | None:
+    if data[:2] == b"\x1f\x8b":
+        data = gzip.decompress(data)
     text = data.decode("utf-8", "ignore")
     m = re.search(r"rbxassetid://(\d+)", text)
     if m:
@@ -104,7 +112,7 @@ def fetch_avatar_assets(user_id: int) -> None:
                 shirt_bytes = raw
     if shirt_bytes is None and tshirt_id is not None:
         shirt_bytes = api_download(tshirt_id)
-    if shirt_bytes is not None:
+    if shirt_bytes is not None and shirt_bytes[:8] == b"\x89PNG\r\n\x1a\n":
         (out_dir / "shirt.png").write_bytes(shirt_bytes)
         print(f"  {user_id}: shirt saved")
     else:
@@ -120,7 +128,7 @@ def fetch_avatar_assets(user_id: int) -> None:
                 pants_bytes = api_download(tid)
             else:
                 pants_bytes = raw
-    if pants_bytes is not None:
+    if pants_bytes is not None and pants_bytes[:8] == b"\x89PNG\r\n\x1a\n":
         (out_dir / "pants.png").write_bytes(pants_bytes)
         print(f"  {user_id}: pants saved")
     else:
