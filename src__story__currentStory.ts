@@ -457,12 +457,6 @@ export const CURRENT_STORY: RobloxShortStory = {
         anim: 'walk',
         expression: 'smile',
       }, {
-        frame: 305,
-        position: [4.5, 0.0, 4.8],
-        rotationY: 0,
-        anim: 'idle',
-        expression: 'smile',
-      }, {
         frame: 303,
         position: [4.5, 0.0, 4.8],
         rotationY: 0,
